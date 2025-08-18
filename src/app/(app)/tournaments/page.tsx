@@ -66,6 +66,7 @@ export default function TournamentsPage() {
         <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
             <h2 className="text-white text-4xl font-extrabold text-center drop-shadow-lg">
                 <span className="text-green-400">FIRST TOURNAMENT</span>
+ <Image src="/path/to/your/image.png" alt="Tournament Image" width={600} height={300} className="w-full object-cover" />
                 <br />
                 <span className="text-xl">APP IN PAKISTAN</span>
             </h2>
