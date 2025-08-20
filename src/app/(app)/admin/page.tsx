@@ -3,7 +3,7 @@
 
 import React from "react";
 import { useFormState, useFormStatus } from "react-dom";
-import { searchUserByMobile } from "@/app/actions/admin";
+import { searchUser } from "@/app/actions/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,7 @@ function UserDetails({ user }: { user: UserType }) {
 }
 
 export default function AdminDashboardPage() {
-  const [state, formAction] = useFormState(searchUserByMobile, { user: null, error: null });
+  const [state, formAction] = useFormState(searchUser, { user: null, error: null });
 
   return (
     <div className="space-y-6">
@@ -57,21 +57,19 @@ export default function AdminDashboardPage() {
         <CardHeader>
           <CardTitle>Admin User Lookup</CardTitle>
           <CardDescription>
-            Enter a user's 10-digit mobile number (without the country code) to view their details.
+            Enter a user's mobile number, in-game name, or UID to view their details.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form action={formAction} className="space-y-4">
             <div>
-              <Label htmlFor="mobileNo">Mobile Number</Label>
+              <Label htmlFor="searchQuery">Search Query</Label>
                <div className="relative mt-1">
-                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">+92</span>
                  <Input
-                    id="mobileNo"
-                    name="mobileNo"
+                    id="searchQuery"
+                    name="searchQuery"
                     type="text"
-                    placeholder="3123456789"
-                    className="pl-12"
+                    placeholder="Enter mobile, name, or UID"
                     required
                   />
                </div>

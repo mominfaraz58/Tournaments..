@@ -2,12 +2,12 @@
 "use server";
 
 import { z } from "zod";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getDocs, or } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { User } from "@/lib/types";
 
 const formSchema = z.object({
-  mobileNo: z.string().min(10, "Mobile number must be at least 10 digits.").max(10, "Mobile number must be at most 10 digits."),
+  searchQuery: z.string().min(1, "Search query cannot be empty."),
 });
 
 type State = {
@@ -15,30 +15,38 @@ type State = {
   error?: string | null;
 };
 
-export async function searchUserByMobile(
+export async function searchUser(
   prevState: State,
   formData: FormData
 ): Promise<State> {
   try {
     const validatedFields = formSchema.safeParse({
-      mobileNo: formData.get("mobileNo"),
+      searchQuery: formData.get("searchQuery"),
     });
 
     if (!validatedFields.success) {
       return {
         user: null,
-        error: "Invalid mobile number. Please enter a 10-digit number.",
+        error: "Invalid search query.",
       };
     }
     
-    const fullMobileNo = `+92${validatedFields.data.mobileNo}`;
+    const { searchQuery } = validatedFields.data;
+    const fullMobileNo = `+92${searchQuery}`;
 
     const usersRef = collection(db, "users");
-    const q = query(usersRef, where("mobileNo", "==", fullMobileNo));
+    
+    // Create a query to search by mobile number, in-game name, or UID
+    const q = query(usersRef, or(
+        where("mobileNo", "==", fullMobileNo),
+        where("inGameName", "==", searchQuery),
+        where("uid", "==", searchQuery)
+    ));
+
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {
-      return { user: null, error: "No user found with that mobile number." };
+      return { user: null, error: "No user found with that mobile number, name, or UID." };
     }
 
     const userDoc = querySnapshot.docs[0];
