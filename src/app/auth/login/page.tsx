@@ -55,7 +55,7 @@ export default function LoginPage() {
       </div>
       
       <div>
-        <h1 className="text-3xl font-bold text-orange-500">Login</h1>
+        <h1 className="text-3xl font-bold text-primary">Login</h1>
         <p className="text-muted-foreground">Please sign in to continue</p>
       </div>
 
@@ -99,7 +99,7 @@ export default function LoginPage() {
               </Alert>
           )}
 
-          <Button type="submit" className="w-full h-12 bg-red-600 hover:bg-red-700 text-lg font-bold">
+          <Button type="submit" className="w-full h-12 bg-accent hover:bg-accent/90 text-lg font-bold">
             Login
           </Button>
         </form>
