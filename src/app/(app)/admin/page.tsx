@@ -2,6 +2,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { useFormState, useFormStatus } from "react-dom";
 import { searchUser } from "@/app/actions/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Gem, CircleDollarSign, Search, User } from "lucide-react";
+import { Gem, CircleDollarSign, Search, User, List } from "lucide-react";
 import type { User as UserType } from "@/lib/types";
 
 function SubmitButton() {
@@ -53,6 +54,23 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Admin Dashboard</CardTitle>
+          <CardDescription>
+            Use the tools below to manage your application.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link href="/admin/transactions">
+             <Button variant="outline" className="w-full">
+                <List className="mr-2 size-4"/>
+                View Pending Transactions
+             </Button>
+          </Link>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Admin User Lookup</CardTitle>

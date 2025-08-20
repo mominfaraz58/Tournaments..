@@ -2,25 +2,26 @@
 "use server";
 
 import { z } from "zod";
-import { collection, query, where, getDocs, or } from "firebase/firestore";
+import { collection, query, where, getDocs, or, doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { User } from "@/lib/types";
+import { revalidatePath } from "next/cache";
 
-const formSchema = z.object({
+const searchFormSchema = z.object({
   searchQuery: z.string().min(1, "Search query cannot be empty."),
 });
 
-type State = {
+type SearchState = {
   user?: User | null;
   error?: string | null;
 };
 
 export async function searchUser(
-  prevState: State,
+  prevState: SearchState,
   formData: FormData
-): Promise<State> {
+): Promise<SearchState> {
   try {
-    const validatedFields = formSchema.safeParse({
+    const validatedFields = searchFormSchema.safeParse({
       searchQuery: formData.get("searchQuery"),
     });
 
@@ -32,16 +33,21 @@ export async function searchUser(
     }
     
     const { searchQuery } = validatedFields.data;
-    const fullMobileNo = `+92${searchQuery}`;
+    const isNumeric = !isNaN(Number(searchQuery));
+    const fullMobileNo = isNumeric ? `+92${searchQuery}` : null;
 
     const usersRef = collection(db, "users");
     
-    // Create a query to search by mobile number, in-game name, or UID
-    const q = query(usersRef, or(
-        where("mobileNo", "==", fullMobileNo),
+    const conditions = [
         where("inGameName", "==", searchQuery),
         where("uid", "==", searchQuery)
-    ));
+    ];
+
+    if(fullMobileNo) {
+        conditions.push(where("mobileNo", "==", fullMobileNo));
+    }
+    
+    const q = query(usersRef, or(...conditions));
 
     const querySnapshot = await getDocs(q);
 
@@ -60,4 +66,52 @@ export async function searchUser(
       error: "An unexpected error occurred. Please try again.",
     };
   }
+}
+
+
+const transactionActionSchema = z.object({
+    transactionId: z.string().min(1, "Transaction ID is required."),
+});
+
+
+export async function approveTransaction(formData: FormData) {
+    const validatedFields = transactionActionSchema.safeParse({
+        transactionId: formData.get("transactionId"),
+    });
+
+    if (!validatedFields.success) {
+        console.error("Invalid transaction ID");
+        return;
+    }
+
+    const { transactionId } = validatedFields.data;
+    const transactionRef = doc(db, "transactions", transactionId);
+
+    try {
+        await updateDoc(transactionRef, { status: "Approve" });
+        revalidatePath("/admin/transactions");
+    } catch (error) {
+        console.error("Error approving transaction:", error);
+    }
+}
+
+export async function rejectTransaction(formData: FormData) {
+     const validatedFields = transactionActionSchema.safeParse({
+        transactionId: formData.get("transactionId"),
+    });
+
+    if (!validatedFields.success) {
+        console.error("Invalid transaction ID");
+        return;
+    }
+
+    const { transactionId } = validatedFields.data;
+    const transactionRef = doc(db, "transactions", transactionId);
+
+    try {
+        await updateDoc(transactionRef, { status: "rejected" });
+        revalidatePath("/admin/transactions");
+    } catch (error) {
+        console.error("Error rejecting transaction:", error);
+    }
 }
