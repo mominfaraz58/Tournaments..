@@ -3,7 +3,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useFormStatus } from "react-dom";
 import { searchUser } from "@/app/actions/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -50,7 +50,7 @@ function UserDetails({ user }: { user: UserType }) {
 }
 
 export default function AdminDashboardPage() {
-  const [state, formAction] = useFormState(searchUser, { user: null, error: null });
+  const [state, formAction] = useActionState(searchUser, { user: null, error: null });
 
   return (
     <div className="space-y-6">
