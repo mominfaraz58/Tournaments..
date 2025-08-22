@@ -4,15 +4,16 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CircleDollarSign, Gem, Landmark, Wallet, ShieldCheck, BarChart, History, Repeat, Share2, MessageCircle, Trophy } from "lucide-react";
+import { CircleDollarSign, Gem, Landmark, Wallet, ShieldCheck, BarChart, History, Repeat, Share2, MessageCircle, Trophy, Copy } from "lucide-react";
 import { useWallet } from "@/context/wallet-provider";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import type { Transaction } from "@/lib/types";
+import { useToast } from "@/hooks/use-toast";
 
 const InfoCard = ({ title, value, icon: Icon, valueIcon: ValueIcon }: { title: string, value: string | number, icon: React.ElementType, valueIcon?: React.ElementType }) => (
   <Card className="bg-card/80 text-center p-3 flex-1">
@@ -124,6 +125,39 @@ function TransactionList({ transactions }: { transactions: Transaction[] }) {
   );
 }
 
+function PaymentDetailsCard({ method, name, number }: { method: string, name: string, number: string }) {
+    const { toast } = useToast();
+
+    const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text);
+        toast({
+            title: "Copied!",
+            description: `${method} number copied to clipboard.`,
+        });
+    };
+
+    return (
+        <div className="border-l-4 border-primary pl-4 py-2 my-4">
+            <h3 className="font-bold text-lg">{method}</h3>
+            <div className="flex justify-between items-center">
+                <div>
+                    <p className="text-sm text-muted-foreground">Account Name</p>
+                    <p className="font-semibold">{name}</p>
+                </div>
+            </div>
+            <div className="flex justify-between items-center mt-2">
+                <div>
+                    <p className="text-sm text-muted-foreground">Account Number</p>
+                    <p className="font-semibold">{number}</p>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => copyToClipboard(number)}>
+                    <Copy className="size-5" />
+                </Button>
+            </div>
+        </div>
+    )
+}
+
 export default function WalletPage() {
   const { funds, diamonds, withdrawDiamonds, depositFunds, transactions, convertWinningsToFunds, shareDiamonds } = useWallet();
   const [activeTab, setActiveTab] = useState("deposit");
@@ -188,21 +222,25 @@ export default function WalletPage() {
       <Card className="bg-card/80 rounded-2xl">
         <CardContent className="p-6">
           {activeTab === 'deposit' && (
-            <div className="space-y-6 text-center">
-              <h2 className="text-3xl font-bold flex items-center justify-center gap-2">DEPOSIT <Gem className="text-cyan-400"/></h2>
+            <div className="space-y-6">
+               <div className="text-center">
+                    <h2 className="text-2xl font-bold">Manual Payment</h2>
+                    <p className="text-muted-foreground">Transfer your payment using the details below.</p>
+               </div>
 
-              <Image 
-                src="https://placehold.co/300x200.png"
-                data-ai-hint="payment illustration"
-                alt="Payment"
-                width={300}
-                height={200}
-                className="mx-auto rounded-lg"
-              />
+                <div>
+                    <PaymentDetailsCard method="Easypaisa" name="Saima" number="03114714991" />
+                    <PaymentDetailsCard method="Jazzcash" name="Saima" number="03114714991" />
+                </div>
 
-              <p className="text-muted-foreground text-sm">
-                First, contact the admin and complete your payment. After the payment is made, the admin will provide you with a Payment ID. Enter this Payment ID on the "Deposit <Gem className="inline size-3 text-cyan-400"/>" page. Coins will be credited to your account once the Payment ID is verified and found to be valid.
-              </p>
+                <div>
+                    <h3 className="font-bold text-lg">Important Instructions</h3>
+                    <ul className="list-disc list-inside text-muted-foreground text-sm space-y-1 mt-2">
+                        <li>Send the exact amount for the entry fee.</li>
+                        <li>Include your in-game username in the payment reference or description.</li>
+                        <li>After payment, enter the amount and transaction ID below and submit for verification.</li>
+                    </ul>
+                </div>
               
                <div className="space-y-2 text-left">
                 <Label htmlFor="depositAmount">Amount (PKR)</Label>
@@ -210,17 +248,11 @@ export default function WalletPage() {
               </div>
               
                <div className="space-y-2 text-left">
-                <Label htmlFor="paymentId">Payment ID</Label>
-                <Input id="paymentId" type="text" placeholder="Enter Payment ID from Admin" className="bg-background text-center h-12 text-lg" value={paymentId} onChange={(e) => setPaymentId(e.target.value)} />
+                <Label htmlFor="paymentId">Transaction ID / Receipt No</Label>
+                <Input id="paymentId" type="text" placeholder="Enter Transaction ID from EasyPaisa/Jazzcash" className="bg-background text-center h-12 text-lg" value={paymentId} onChange={(e) => setPaymentId(e.target.value)} />
               </div>
              
-              <Button size="lg" className="w-full bg-foreground text-background font-bold hover:bg-gray-300 h-12" onClick={handleDeposit}>SUBMIT</Button>
-
-               <Link href="https://wa.me/923114714991" target="_blank" rel="noopener noreferrer" className="block w-full">
-                 <Button variant="outline" size="lg" className="w-full border-2 border-foreground h-12 font-semibold">
-                  <MessageCircle className="mr-2 text-green-500" /> Click Here to Contact Admin
-                </Button>
-              </Link>
+              <Button size="lg" className="w-full bg-foreground text-background font-bold hover:bg-gray-300 h-12" onClick={handleDeposit}>SUBMIT FOR VERIFICATION</Button>
             </div>
           )}
            {activeTab === 'withdraw' && (
@@ -308,3 +340,5 @@ export default function WalletPage() {
     </div>
   );
 }
+
+    
