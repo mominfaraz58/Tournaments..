@@ -34,6 +34,10 @@ export default async function AdminTournamentsPage() {
                                 <Input id="name" name="name" required />
                             </div>
                             <div>
+                                <Label htmlFor="category">Category (e.g., Special Event)</Label>
+                                <Input id="category" name="category" required />
+                            </div>
+                             <div>
                                 <Label htmlFor="format">Format (e.g., 4v4 Squad)</Label>
                                 <Input id="format" name="format" required />
                             </div>
@@ -53,10 +57,10 @@ export default async function AdminTournamentsPage() {
                                 <Label htmlFor="imageUrl">Image URL</Label>
                                 <Input id="imageUrl" name="imageUrl" defaultValue="https://placehold.co/400x400.png" required />
                             </div>
-                        </div>
-                        <div>
-                             <Label htmlFor="imageHint">Image AI Hint</Label>
-                            <Input id="imageHint" name="imageHint" defaultValue="esports tournament" required />
+                             <div>
+                                <Label htmlFor="imageHint">Image AI Hint</Label>
+                                <Input id="imageHint" name="imageHint" defaultValue="esports tournament" required />
+                            </div>
                         </div>
                          <div className="flex items-center space-x-2">
                             <Switch id="isLive" name="isLive" />
@@ -76,6 +80,7 @@ export default async function AdminTournamentsPage() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Name</TableHead>
+                                <TableHead>Category</TableHead>
                                 <TableHead>Entry Fee</TableHead>
                                 <TableHead>Prize Pool</TableHead>
                                 <TableHead>Status</TableHead>
@@ -85,6 +90,7 @@ export default async function AdminTournamentsPage() {
                             {tournaments.map((t) => (
                                 <TableRow key={t.id}>
                                     <TableCell className="font-medium">{t.name}</TableCell>
+                                    <TableCell>{t.category}</TableCell>
                                     <TableCell>Rs. {t.entryFee}</TableCell>
                                     <TableCell>{t.prizePool} Diamonds</TableCell>
                                     <TableCell>{t.isLive ? 'Live' : 'Draft'}</TableCell>

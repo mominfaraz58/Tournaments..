@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -30,6 +31,7 @@ export function TournamentCard({ tournament }: TournamentCardProps) {
             fill
             className="object-cover"
           />
+           <Badge className="absolute top-2 right-2" variant="destructive">{tournament.category}</Badge>
         </div>
         <div className="p-6 pb-2">
           <CardTitle className="font-headline text-2xl mb-2">{tournament.name}</CardTitle>

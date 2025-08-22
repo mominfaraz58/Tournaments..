@@ -148,6 +148,7 @@ export async function rejectTransaction(formData: FormData) {
 
 const tournamentSchema = z.object({
     name: z.string().min(1),
+    category: z.string().min(1),
     prizePool: z.coerce.number().min(0),
     entryFee: z.coerce.number().min(0),
     format: z.string().min(1),

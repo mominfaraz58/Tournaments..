@@ -8,6 +8,7 @@ export type Tournament = {
   date: string;
   imageUrl: string;
   imageHint: string;
+  category: string;
   isLive?: boolean;
 };
 
