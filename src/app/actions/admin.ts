@@ -148,6 +148,7 @@ export async function rejectTransaction(formData: FormData) {
 
 const tournamentSchema = z.object({
     name: z.string().min(1),
+    category: z.string().min(1),
     format: z.string().min(1),
     prizePool: z.coerce.number().min(0),
     entryFee: z.coerce.number().min(0),
@@ -175,10 +176,8 @@ export async function createTournament(formData: FormData) {
         const dataToSave = {
             ...validatedFields.data,
             date: fullDate, // Store combined date and time
-            // Default placeholder image since it's removed from the form
             imageUrl: "https://placehold.co/400x400.png",
             imageHint: "esports tournament",
-            category: "General" // Default category
         };
 
         await addDoc(collection(db, "tournaments"), dataToSave);

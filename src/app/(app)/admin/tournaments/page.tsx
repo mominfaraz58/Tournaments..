@@ -9,6 +9,18 @@ import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import Link from 'next/link';
 
+const tournamentCategories = [
+    { id: 'br-solo', name: 'Battle Royale (Solo)' },
+    { id: 'br-duo', name: 'Battle Royale (Duo/Team)' },
+    { id: 'br-squad', name: 'Battle Royale (Squad/Team)' },
+    { id: 'lw-1v1', name: 'Lone Wolf (1v1)' },
+    { id: 'lw-2v2', name: 'Lone Wolf (2v2)' },
+    { id: 'lw-low-entry', name: 'LW Low Entry' },
+    { id: 'cs-1v1', name: 'CS 1 Vs 1' },
+    { id: 'cs-2v2', name: 'CS 2 Vs 2' },
+    { id: 'cs-4v4', name: 'CS 4 Vs 4' },
+];
+
 export default async function AdminTournamentsPage() {
     const tournaments = await getTournaments();
 
@@ -32,6 +44,19 @@ export default async function AdminTournamentsPage() {
                              <div>
                                 <Label htmlFor="name">Tournament Name</Label>
                                 <Input id="name" name="name" required />
+                            </div>
+                            <div>
+                                <Label htmlFor="category">Category</Label>
+                                <Select name="category" required>
+                                    <SelectTrigger id="category">
+                                        <SelectValue placeholder="Select category" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {tournamentCategories.map((cat) => (
+                                            <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
                             </div>
                              <div>
                                 <Label htmlFor="format">Format</Label>
