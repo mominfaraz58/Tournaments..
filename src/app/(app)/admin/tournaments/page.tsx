@@ -60,10 +60,10 @@ export default async function AdminTournamentsPage() {
                                 <Label htmlFor="imageHint">Image AI Hint</Label>
                                 <Input id="imageHint" name="imageHint" defaultValue="esports tournament" required />
                             </div>
-                        </div>
-                         <div className="flex items-center space-x-2">
-                            <Switch id="isLive" name="isLive" />
-                            <Label htmlFor="isLive">Make Tournament Live?</Label>
+                              <div className="flex items-center space-x-2">
+                                <Switch id="isLive" name="isLive" />
+                                <Label htmlFor="isLive">Make Tournament Live?</Label>
+                            </div>
                         </div>
                         <Button type="submit">Create Tournament</Button>
                     </form>
