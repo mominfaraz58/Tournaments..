@@ -30,7 +30,7 @@ export default function TournamentDetailPage({ params }: { params: { id: string 
   const [tournament, setTournament] = useState<Tournament | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { id } = params;
+  const { id } = use(params);
 
 
   useEffect(() => {
