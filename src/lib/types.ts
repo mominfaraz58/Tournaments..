@@ -10,6 +10,10 @@ export type Tournament = {
   imageHint: string;
   category: string;
   isLive?: boolean;
+  perKill: number;
+  map: string;
+  slots: number;
+  filledSlots: number;
 };
 
 export type User = {

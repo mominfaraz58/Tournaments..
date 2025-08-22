@@ -53,7 +53,7 @@ export default async function AdminTournamentsPage() {
                                     </SelectTrigger>
                                     <SelectContent>
                                         {tournamentCategories.map((cat) => (
-                                            <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
+                                            <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
@@ -73,9 +73,17 @@ export default async function AdminTournamentsPage() {
                                     </SelectContent>
                                 </Select>
                             </div>
+                            <div>
+                                <Label htmlFor="map">Map</Label>
+                                <Input id="map" name="map" />
+                            </div>
                              <div>
                                 <Label htmlFor="prizePool">Prize Pool</Label>
                                 <Input id="prizePool" name="prizePool" type="number" defaultValue="0" required />
+                            </div>
+                            <div>
+                                <Label htmlFor="perKill">Per Kill</Label>
+                                <Input id="perKill" name="perKill" type="number" defaultValue="0" required />
                             </div>
                             <div>
                                 <Label htmlFor="entryFee">Entry Fee</Label>

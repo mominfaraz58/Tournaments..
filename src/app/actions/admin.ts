@@ -150,7 +150,9 @@ const tournamentSchema = z.object({
     name: z.string().min(1),
     category: z.string().min(1),
     format: z.string().min(1),
+    map: z.string().optional(),
     prizePool: z.coerce.number().min(0),
+    perKill: z.coerce.number().min(0),
     entryFee: z.coerce.number().min(0),
     date: z.string().min(1),
     time: z.string().min(1),
@@ -176,8 +178,9 @@ export async function createTournament(formData: FormData) {
         const dataToSave = {
             ...validatedFields.data,
             date: fullDate, // Store combined date and time
-            imageUrl: "https://placehold.co/400x400.png",
+            imageUrl: "https://placehold.co/400x200.png",
             imageHint: "esports tournament",
+            filledSlots: 0,
         };
 
         await addDoc(collection(db, "tournaments"), dataToSave);
