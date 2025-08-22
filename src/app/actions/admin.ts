@@ -54,6 +54,7 @@ export async function searchUser(
     const userDoc = querySnapshot.docs[0];
     const user = { id: userDoc.id, ...userDoc.data() } as User;
 
+    revalidatePath('/admin');
     return { user, error: null };
   } catch (error) {
     console.error("Error searching for user:", error);
@@ -62,6 +63,44 @@ export async function searchUser(
       error: "An unexpected error occurred. Please try again.",
     };
   }
+}
+
+const updateBalancesSchema = z.object({
+  userId: z.string().min(1),
+  winnings: z.coerce.number().min(0),
+  funds: z.coerce.number().min(0),
+});
+
+type UpdateState = {
+    message?: string | null;
+    error?: string | null;
+}
+
+export async function updateUserBalances(
+  prevState: UpdateState,
+  formData: FormData
+): Promise<UpdateState> {
+    const validatedFields = updateBalancesSchema.safeParse({
+        userId: formData.get('userId'),
+        winnings: formData.get('winnings'),
+        funds: formData.get('funds'),
+    });
+
+    if (!validatedFields.success) {
+        return { error: 'Invalid data provided.' };
+    }
+
+    const { userId, winnings, funds } = validatedFields.data;
+
+    try {
+        const userRef = doc(db, 'users', userId);
+        await updateDoc(userRef, { winnings, funds });
+        revalidatePath('/admin');
+        return { message: 'User balances updated successfully.' };
+    } catch (error) {
+        console.error("Error updating balances:", error);
+        return { error: 'Failed to update user balances.' };
+    }
 }
 
 
