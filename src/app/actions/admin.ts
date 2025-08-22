@@ -155,7 +155,7 @@ const tournamentSchema = z.object({
     date: z.string().min(1),
     imageUrl: z.string().url(),
     imageHint: z.string(),
-    isLive: z.preprocess((val) => val === 'on', z.boolean()),
+    isLive: z.preprocess((val) => val === 'on', z.boolean()).default(true),
 });
 
 export async function createTournament(formData: FormData) {
