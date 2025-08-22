@@ -11,20 +11,20 @@ interface SimpleTournamentCardProps {
 
 export function SimpleTournamentCard({ tournament }: SimpleTournamentCardProps) {
   return (
-    <Link href={`/tournaments/${tournament.id}`} className="group relative">
-      <div className="aspect-square w-full rounded-lg overflow-hidden border-2 border-transparent group-hover:border-primary transition-all">
+    <Link href={`/tournaments/category/${tournament.id}`} className="group flex flex-col">
+      <div className="aspect-square w-full rounded-lg overflow-hidden border-2 border-card bg-card">
         <Image
-            src={tournament.imageUrl || "https://placehold.co/400x400.png"}
+            src={tournament.imageUrl || "https://placehold.co/200x200.png"}
             alt={tournament.name}
             data-ai-hint={tournament.imageHint}
             width={200}
             height={200}
             className="w-full h-full object-cover"
         />
-         <div className="absolute inset-0 bg-black/50 flex items-center justify-center p-2">
-            <h3 className="text-white text-base md:text-lg font-bold text-center uppercase">{tournament.name}</h3>
-         </div>
       </div>
+       <div className="bg-card text-center p-2 rounded-b-lg">
+            <h3 className="text-white text-xs font-bold uppercase truncate">{tournament.name}</h3>
+       </div>
     </Link>
   );
 }
