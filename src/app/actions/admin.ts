@@ -2,9 +2,9 @@
 "use server";
 
 import { z } from "zod";
-import { collection, query, where, getDocs, or, doc, updateDoc, runTransaction } from "firebase/firestore";
+import { collection, query, where, getDocs, or, doc, updateDoc, runTransaction, addDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { User } from "@/lib/types";
+import type { User, Tournament } from "@/lib/types";
 import { revalidatePath } from "next/cache";
 
 const searchFormSchema = z.object({
@@ -142,5 +142,52 @@ export async function rejectTransaction(formData: FormData) {
         revalidatePath("/admin/transactions");
     } catch (error) {
         console.error("Error rejecting transaction:", error);
+    }
+}
+
+
+const tournamentSchema = z.object({
+    name: z.string().min(1),
+    prizePool: z.coerce.number().min(0),
+    entryFee: z.coerce.number().min(0),
+    format: z.string().min(1),
+    date: z.string().min(1),
+    imageUrl: z.string().url(),
+    imageHint: z.string(),
+    isLive: z.preprocess((val) => val === 'on', z.boolean()),
+});
+
+export async function createTournament(formData: FormData) {
+    const validatedFields = tournamentSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        console.error(validatedFields.error.flatten().fieldErrors);
+        // Handle error, maybe return a message
+        return;
+    }
+
+    try {
+        await addDoc(collection(db, "tournaments"), validatedFields.data);
+        revalidatePath("/admin/tournaments");
+        revalidatePath("/tournaments");
+    } catch (error) {
+        console.error("Error creating tournament:", error);
+    }
+}
+
+export async function getTournaments(): Promise<Tournament[]> {
+    try {
+        const tournamentsRef = collection(db, "tournaments");
+        const querySnapshot = await getDocs(tournamentsRef);
+        
+        const tournaments: Tournament[] = [];
+        querySnapshot.forEach((doc) => {
+            tournaments.push({ id: doc.id, ...doc.data() } as Tournament);
+        });
+
+        return tournaments;
+    } catch (error) {
+        console.error("Error fetching tournaments:", error);
+        return [];
     }
 }

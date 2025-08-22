@@ -1,9 +1,4 @@
 
-
-
-
-
-
 export type Tournament = {
   id: string;
   name: string;
@@ -13,6 +8,7 @@ export type Tournament = {
   date: string;
   imageUrl: string;
   imageHint: string;
+  isLive?: boolean;
 };
 
 export type User = {

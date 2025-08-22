@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Gem, CircleDollarSign, Search, User, List } from "lucide-react";
+import { Gem, CircleDollarSign, Search, User, List, Trophy } from "lucide-react";
 import type { User as UserType } from "@/lib/types";
 
 function SubmitButton() {
@@ -61,7 +61,13 @@ export default function AdminDashboardPage() {
             Use the tools below to manage your application.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="grid gap-2">
+          <Link href="/admin/tournaments">
+             <Button variant="outline" className="w-full">
+                <Trophy className="mr-2 size-4"/>
+                Manage Tournaments
+             </Button>
+          </Link>
           <Link href="/admin/transactions">
              <Button variant="outline" className="w-full">
                 <List className="mr-2 size-4"/>

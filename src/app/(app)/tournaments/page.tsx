@@ -1,28 +1,29 @@
+
 import Image from "next/image";
 import Link from "next/link";
-import { TOURNAMENTS } from "@/lib/constants";
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { Tournament } from "@/lib/types";
+import { TournamentCard } from "@/components/tournament-card";
 import { Button } from "@/components/ui/button";
 import { Crown, Gem, Target, Trophy } from "lucide-react";
 
-function CategoryCard({ category }: { category: { name: string; imageUrl: string, imageHint: string } }) {
-  return (
-    <div className="relative aspect-square rounded-lg overflow-hidden group">
-      <Image 
-        src={category.imageUrl} 
-        alt={category.name} 
-        data-ai-hint={category.imageHint}
-        fill 
-        className="object-cover transition-transform duration-300 group-hover:scale-110"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-      <div className="absolute bottom-0 left-0 right-0 p-3">
-        <h3 className="text-white text-center font-bold text-sm uppercase tracking-wider">{category.name}</h3>
-      </div>
-    </div>
-  );
+async function getLiveTournaments() {
+  const tournamentsRef = collection(db, 'tournaments');
+  const q = query(tournamentsRef, where('isLive', '==', true));
+  const querySnapshot = await getDocs(q);
+
+  const tournaments: Tournament[] = [];
+  querySnapshot.forEach((doc) => {
+    tournaments.push({ id: doc.id, ...doc.data() } as Tournament);
+  });
+
+  return tournaments;
 }
 
-export default function TournamentsPage() {
+export default async function TournamentsPage() {
+  const liveTournaments = await getLiveTournaments();
+
   return (
     <div className="space-y-4">
       <div className="bg-card text-card-foreground rounded-lg p-4 space-y-4">
@@ -66,29 +67,22 @@ export default function TournamentsPage() {
         <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
             <h2 className="text-white text-4xl font-extrabold text-center drop-shadow-lg">
                 <span className="text-green-400">FIRST TOURNAMENT</span>
- <Image src="/path/to/your/image.png" alt="Tournament Image" width={600} height={300} className="w-full object-cover" />
                 <br />
                 <span className="text-xl">APP IN PAKISTAN</span>
             </h2>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        {TOURNAMENTS.map((tournament) => (
-          <CategoryCard 
-            key={tournament.id}
-            category={{
-              name: tournament.name,
-              imageUrl: tournament.imageUrl,
-              imageHint: tournament.imageHint,
-            }} 
-          />
-        ))}
-        <CategoryCard category={{ name: 'BATTLE ROYALE (Duo/Team)', imageUrl: 'https://placehold.co/400x400.png', imageHint: 'team battle' }} />
-        <CategoryCard category={{ name: 'LW LOW ENTRY', imageUrl: 'https://placehold.co/400x400.png', imageHint: 'low entry fee' }} />
-        <CategoryCard category={{ name: 'CS 1 Vs 1', imageUrl: 'https://placehold.co/400x400.png', imageHint: 'one on one' }} />
-        <CategoryCard category={{ name: 'CS 2 Vs 2', imageUrl: 'https://placehold.co/400x400.png', imageHint: 'two on two' }} />
-        <CategoryCard category={{ name: 'CS 4 Vs 4', imageUrl: 'https://placehold.co/400x400.png', imageHint: 'squad battle' }} />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {liveTournaments.length > 0 ? (
+            liveTournaments.map((tournament) => (
+              <TournamentCard key={tournament.id} tournament={tournament} />
+            ))
+        ) : (
+            <p className="col-span-full text-center text-muted-foreground py-10">
+                No live tournaments at the moment. Check back soon!
+            </p>
+        )}
       </div>
     </div>
   );
