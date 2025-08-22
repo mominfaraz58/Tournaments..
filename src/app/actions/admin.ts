@@ -148,18 +148,20 @@ export async function rejectTransaction(formData: FormData) {
 
 const tournamentSchema = z.object({
     name: z.string().min(1),
-    category: z.string().min(1),
+    format: z.string().min(1),
     prizePool: z.coerce.number().min(0),
     entryFee: z.coerce.number().min(0),
-    format: z.string().min(1),
     date: z.string().min(1),
-    imageUrl: z.string().url(),
-    imageHint: z.string(),
-    isLive: z.preprocess((val) => val === 'on', z.boolean()).default(true),
+    time: z.string().min(1),
+    slots: z.coerce.number().min(2),
+    isLive: z.preprocess((val) => val === 'on', z.boolean()).default(false),
+    roomId: z.string().optional(),
+    password: z.string().optional(),
 });
 
 export async function createTournament(formData: FormData) {
-    const validatedFields = tournamentSchema.safeParse(Object.fromEntries(formData.entries()));
+    const rawData = Object.fromEntries(formData.entries());
+    const validatedFields = tournamentSchema.safeParse(rawData);
 
     if (!validatedFields.success) {
         console.error(validatedFields.error.flatten().fieldErrors);
@@ -168,7 +170,18 @@ export async function createTournament(formData: FormData) {
     }
 
     try {
-        await addDoc(collection(db, "tournaments"), validatedFields.data);
+        const fullDate = `${validatedFields.data.date} ${validatedFields.data.time}`;
+        
+        const dataToSave = {
+            ...validatedFields.data,
+            date: fullDate, // Store combined date and time
+            // Default placeholder image since it's removed from the form
+            imageUrl: "https://placehold.co/400x400.png",
+            imageHint: "esports tournament",
+            category: "General" // Default category
+        };
+
+        await addDoc(collection(db, "tournaments"), dataToSave);
         revalidatePath("/admin/tournaments");
         revalidatePath("/tournaments");
     } catch (error) {

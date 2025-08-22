@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import Link from 'next/link';
@@ -32,36 +33,58 @@ export default async function AdminTournamentsPage() {
                                 <Label htmlFor="name">Tournament Name</Label>
                                 <Input id="name" name="name" required />
                             </div>
-                            <div>
-                                <Label htmlFor="category">Category (e.g., Special Event)</Label>
-                                <Input id="category" name="category" required />
+                             <div>
+                                <Label htmlFor="format">Format</Label>
+                                 <Select name="format">
+                                    <SelectTrigger id="format">
+                                        <SelectValue placeholder="Select format" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="1v1">1v1</SelectItem>
+                                        <SelectItem value="2v2">2v2</SelectItem>
+                                        <SelectItem value="4v4 Squad">4v4 Squad</SelectItem>
+                                        <SelectItem value="Solo">Solo</SelectItem>
+                                        <SelectItem value="Duo">Duo</SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                              <div>
-                                <Label htmlFor="format">Format (e.g., 4v4 Squad)</Label>
-                                <Input id="format" name="format" required />
-                            </div>
-                             <div>
-                                <Label htmlFor="prizePool">Prize Pool (Diamonds)</Label>
-                                <Input id="prizePool" name="prizePool" type="number" required />
+                                <Label htmlFor="prizePool">Prize Pool</Label>
+                                <Input id="prizePool" name="prizePool" type="number" defaultValue="0" required />
                             </div>
                             <div>
-                                <Label htmlFor="entryFee">Entry Fee (PKR)</Label>
-                                <Input id="entryFee" name="entryFee" type="number" required />
+                                <Label htmlFor="entryFee">Entry Fee</Label>
+                                <Input id="entryFee" name="entryFee" type="number" defaultValue="0" required />
                             </div>
                             <div>
                                 <Label htmlFor="date">Date</Label>
-                                <Input id="date" name="date" type="text" placeholder='e.g. August 25, 2024' required />
-                            </div>
-                            <div>
-                                <Label htmlFor="imageUrl">Image URL</Label>
-                                <Input id="imageUrl" name="imageUrl" defaultValue="https://placehold.co/400x400.png" required />
+                                <Input id="date" name="date" type="date" required />
                             </div>
                              <div>
-                                <Label htmlFor="imageHint">Image AI Hint</Label>
-                                <Input id="imageHint" name="imageHint" defaultValue="esports tournament" required />
+                                <Label htmlFor="time">Time</Label>
+                                <Input id="time" name="time" type="time" defaultValue="12:00" required />
+                            </div>
+                            <div>
+                                <Label htmlFor="slots">Slots</Label>
+                                <Input id="slots" name="slots" type="number" defaultValue="10" required />
+                            </div>
+                             <div className="flex items-center space-x-2 pt-6">
+                                <Switch id="isLive" name="isLive" />
+                                <Label htmlFor="isLive">Make Live</Label>
+                            </div>
+                             <div>
+                                <Label htmlFor="roomId">Room ID</Label>
+                                <Input id="roomId" name="roomId" />
+                            </div>
+                             <div>
+                                <Label htmlFor="password">Password</Label>
+                                <Input id="password" name="password" />
                             </div>
                         </div>
-                        <Button type="submit">Create Tournament</Button>
+                         <div className="flex gap-2 pt-4">
+                            <Button type="submit" className="flex-1">Save Tournament</Button>
+                            <Button type="button" variant="outline" className="flex-1">Cancel</Button>
+                        </div>
                     </form>
                 </CardContent>
             </Card>
@@ -75,7 +98,7 @@ export default async function AdminTournamentsPage() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Name</TableHead>
-                                <TableHead>Category</TableHead>
+                                <TableHead>Format</TableHead>
                                 <TableHead>Entry Fee</TableHead>
                                 <TableHead>Prize Pool</TableHead>
                                 <TableHead>Status</TableHead>
@@ -85,7 +108,7 @@ export default async function AdminTournamentsPage() {
                             {tournaments.map((t) => (
                                 <TableRow key={t.id}>
                                     <TableCell className="font-medium">{t.name}</TableCell>
-                                    <TableCell>{t.category}</TableCell>
+                                    <TableCell>{t.format}</TableCell>
                                     <TableCell>Rs. {t.entryFee}</TableCell>
                                     <TableCell>{t.prizePool} Diamonds</TableCell>
                                     <TableCell>{t.isLive ? 'Live' : 'Draft'}</TableCell>
