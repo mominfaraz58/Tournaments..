@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Tournament } from '@/lib/types';
@@ -30,14 +30,16 @@ export default function TournamentDetailPage({ params }: { params: { id: string 
   const [tournament, setTournament] = useState<Tournament | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { id } = params;
+
 
   useEffect(() => {
-    if (!params.id) return;
+    if (!id) return;
 
     const fetchTournament = async () => {
       setLoading(true);
       try {
-        const tournamentRef = doc(db, 'tournaments', params.id);
+        const tournamentRef = doc(db, 'tournaments', id);
         const docSnap = await getDoc(tournamentRef);
 
         if (docSnap.exists()) {
@@ -54,7 +56,7 @@ export default function TournamentDetailPage({ params }: { params: { id: string 
     };
 
     fetchTournament();
-  }, [params.id]);
+  }, [id]);
 
   if (loading) {
     return <TournamentDetailSkeleton />;
