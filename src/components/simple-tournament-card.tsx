@@ -15,7 +15,7 @@ export function SimpleTournamentCard({ tournament }: SimpleTournamentCardProps) 
       <div className="flex flex-col space-y-2">
          <div className="aspect-square w-full rounded-lg overflow-hidden border-2 border-transparent group-hover:border-primary transition-all">
             <Image
-                src={tournament.imageUrl}
+                src={tournament.imageUrl || "https://placehold.co/200x200.png"}
                 alt={tournament.name}
                 data-ai-hint={tournament.imageHint}
                 width={200}
