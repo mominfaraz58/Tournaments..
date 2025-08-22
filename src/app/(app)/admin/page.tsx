@@ -1,9 +1,9 @@
 
 "use client";
 
-import React from "react";
+import { useActionState } from "react";
 import Link from "next/link";
-import { useActionState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { searchUser } from "@/app/actions/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
