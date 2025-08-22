@@ -50,6 +50,11 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   if (!user) {
     return null; // Or a redirect component
   }
+  
+  // Don't render app layout for admin pages
+  if (user.id === 'admin') {
+      return <div className="p-4">{children}</div>;
+  }
 
   return (
     <SidebarProvider>

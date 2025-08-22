@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { approveTransaction, rejectTransaction } from '@/app/actions/admin';
 import { ListChecks, User as UserIcon, Calendar, Hash, CircleDollarSign, Gem } from 'lucide-react';
+import Link from 'next/link';
 
 async function getPendingTransactions() {
   const transactionsRef = collection(db, 'transactions');
@@ -45,17 +46,18 @@ export default async function AdminTransactionsPage() {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ListChecks className="size-6 text-primary" />
-            Pending Transactions
-          </CardTitle>
-          <CardDescription>
+       <div className="flex justify-between items-center">
+            <CardTitle className="flex items-center gap-2">
+                <ListChecks className="size-6 text-primary" />
+                Pending Transactions
+            </CardTitle>
+            <Link href="/admin">
+                <Button variant="outline">Back to Admin</Button>
+            </Link>
+        </div>
+        <CardDescription>
             Review and approve or reject pending user transactions.
-          </CardDescription>
-        </CardHeader>
-      </Card>
+        </CardDescription>
 
       {pendingTransactions.length === 0 ? (
         <Card>

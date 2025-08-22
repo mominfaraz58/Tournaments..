@@ -34,7 +34,7 @@ export const WalletProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (!user) {
+    if (!user || user.id === 'admin') {
       setLoading(false);
       setFunds(0);
       setDiamonds(0);
@@ -65,42 +65,6 @@ export const WalletProvider = ({ children }: { children: ReactNode }) => {
       querySnapshot.forEach((docSnap) => {
         const transaction = { id: docSnap.id, ...docSnap.data() } as Transaction;
         userTransactions.push(transaction);
-
-        if ((transaction.status === 'approved' || transaction.status === 'Approve') && !transaction.processed) {
-            const userRef = doc(db, 'users', transaction.userId);
-
-             runTransaction(db, async (t) => {
-                const userDoc = await t.get(userRef);
-                if (!userDoc.exists()) throw "User document does not exist!";
-                
-                const userData = userDoc.data() as User;
-                let newFunds = userData.funds;
-                let newWinnings = userData.winnings;
-
-                if (transaction.type === 'deposit') {
-                    newFunds += transaction.amount;
-                } else if (transaction.type === 'withdraw') {
-                    newWinnings -= transaction.amount;
-                } else if (transaction.type === 'admin_grant') {
-                    newWinnings += transaction.amount;
-                }
-
-                t.update(userRef, { funds: newFunds, winnings: newWinnings });
-                t.update(doc(db, 'transactions', transaction.id), { processed: true });
-            }).then(() => {
-                 toast({
-                    title: `Transaction Approved`,
-                    description: `Your ${transaction.type} of ${transaction.amount} has been processed.`,
-                });
-            }).catch(err => {
-                console.error("Transaction failed: ", err);
-                 toast({
-                    variant: "destructive",
-                    title: `Transaction Failed`,
-                    description: `Could not process your ${transaction.type} of ${transaction.amount}.`,
-                });
-            });
-        }
       });
       
       // Sort transactions by date, most recent first

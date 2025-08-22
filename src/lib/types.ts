@@ -3,6 +3,7 @@
 
 
 
+
 export type Tournament = {
   id: string;
   name: string;
@@ -42,6 +43,6 @@ export type Transaction = {
   amount: number;
   date: string;
   details?: string;
-  status: 'pending' | 'approved' | 'rejected' | 'Approve';
+  status: 'pending' | 'approved' | 'rejected';
   processed?: boolean;
 };

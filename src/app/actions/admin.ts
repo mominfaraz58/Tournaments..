@@ -2,7 +2,7 @@
 "use server";
 
 import { z } from "zod";
-import { collection, query, where, getDocs, or, doc, updateDoc } from "firebase/firestore";
+import { collection, query, where, getDocs, or, doc, updateDoc, runTransaction } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { User } from "@/lib/types";
 import { revalidatePath } from "next/cache";
@@ -33,19 +33,15 @@ export async function searchUser(
     }
     
     const { searchQuery } = validatedFields.data;
-    const isNumeric = !isNaN(Number(searchQuery));
-    const fullMobileNo = isNumeric ? `+92${searchQuery}` : null;
-
+    
     const usersRef = collection(db, "users");
     
     const conditions = [
         where("inGameName", "==", searchQuery),
-        where("uid", "==", searchQuery)
+        where("uid", "==", searchQuery),
+        where("mobileNo", "==", `+92${searchQuery}`),
+        where("mobileNo", "==", searchQuery) // For full numbers with +92
     ];
-
-    if(fullMobileNo) {
-        conditions.push(where("mobileNo", "==", fullMobileNo));
-    }
     
     const q = query(usersRef, or(...conditions));
 
@@ -88,7 +84,40 @@ export async function approveTransaction(formData: FormData) {
     const transactionRef = doc(db, "transactions", transactionId);
 
     try {
-        await updateDoc(transactionRef, { status: "Approve" });
+        await runTransaction(db, async (t) => {
+            const txDoc = await t.get(transactionRef);
+            if (!txDoc.exists()) {
+                throw "Transaction does not exist!";
+            }
+            const transaction = txDoc.data();
+
+            // Prevent double processing
+            if (transaction.processed) return;
+
+            const userRef = doc(db, "users", transaction.userId);
+            const userDoc = await t.get(userRef);
+
+            if (!userDoc.exists()) {
+                throw "User does not exist!";
+            }
+
+            const userData = userDoc.data();
+            let newFunds = userData.funds || 0;
+            let newWinnings = userData.winnings || 0;
+
+            if (transaction.type === 'deposit') {
+                newFunds += transaction.amount;
+            } else if (transaction.type === 'withdraw') {
+                 if (newWinnings < transaction.amount) {
+                    throw "Insufficient winnings for withdrawal.";
+                }
+                newWinnings -= transaction.amount;
+            }
+
+            t.update(userRef, { funds: newFunds, winnings: newWinnings });
+            t.update(transactionRef, { status: "approved", processed: true });
+        });
+
         revalidatePath("/admin/transactions");
     } catch (error) {
         console.error("Error approving transaction:", error);
@@ -109,7 +138,7 @@ export async function rejectTransaction(formData: FormData) {
     const transactionRef = doc(db, "transactions", transactionId);
 
     try {
-        await updateDoc(transactionRef, { status: "rejected" });
+        await updateDoc(transactionRef, { status: "rejected", processed: true });
         revalidatePath("/admin/transactions");
     } catch (error) {
         console.error("Error rejecting transaction:", error);

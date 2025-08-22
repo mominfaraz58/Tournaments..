@@ -45,8 +45,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (mobileNo: string, password: string): Promise<{success: boolean, message: string}> => {
     setLoading(true);
     try {
+       // Hardcoded admin check
+      if (mobileNo === '03114714992' && password === 'mominbutt') {
+        const adminUser = {
+          id: 'admin',
+          fullName: 'Admin',
+          inGameName: 'Admin',
+          uid: 'admin',
+          mobileNo: '03114714992',
+          referralCode: 'ADMIN',
+          winnings: 0,
+          funds: 0,
+          matchesWon: 0,
+          status: 'active' as const,
+        };
+        setUser(adminUser);
+        sessionStorage.setItem("user", JSON.stringify(adminUser));
+        router.push("/admin");
+        return { success: true, message: "Admin Login Successful" };
+      }
       const usersRef = collection(db, "users");
-      const q = query(usersRef, where("mobileNo", "==", mobileNo), where("password", "==", password));
+      const q = query(usersRef, where("mobileNo", "==", `+92${mobileNo}`), where("password", "==", password));
       const querySnapshot = await getDocs(q);
       
       if (!querySnapshot.empty) {
@@ -75,7 +94,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
      setLoading(true);
     try {
       const usersRef = collection(db, "users");
-      const q = query(usersRef, where("mobileNo", "==", userData.mobileNo));
+      // Add +92 prefix for consistency
+      const fullMobileNo = `+92${userData.mobileNo}`;
+
+      const q = query(usersRef, where("mobileNo", "==", fullMobileNo));
       const querySnapshot = await getDocs(q);
 
       if (!querySnapshot.empty) {
@@ -93,6 +115,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         const newUser: Omit<User, 'id'> = {
             ...userData,
+            mobileNo: fullMobileNo,
             referralCode: generateReferralCode(),
             winnings: 0,
             funds: 0,

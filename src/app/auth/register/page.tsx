@@ -131,7 +131,7 @@ export default function RegisterPage() {
                     <div className="absolute left-0 pl-3 pr-2 flex items-center pointer-events-none">
                        <span className="text-muted-foreground">+92</span>
                     </div>
-                    <Input placeholder="Mobile No." className="pl-12 h-12" {...field} />
+                    <Input placeholder="3123456789" className="pl-12 h-12" {...field} />
                   </div>
                 </FormControl>
                 <FormMessage />

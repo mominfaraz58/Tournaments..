@@ -19,8 +19,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 
 const formSchema = z.object({
-  mobileNo: z.string().min(10, "Mobile number is required"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  mobileNo: z.string().min(1, "Mobile number is required"),
+  password: z.string().min(1, "Password is required"),
 });
 
 export default function LoginPage() {
@@ -42,7 +42,6 @@ export default function LoginPage() {
     const result = await login(values.mobileNo, values.password);
     if (result.success) {
       toast({ title: "Login Successful", description: "Welcome back!" });
-      router.push("/tournaments");
     } else {
       setError(result.message);
     }
@@ -99,7 +98,7 @@ export default function LoginPage() {
               </Alert>
           )}
 
-          <Button type="submit" className="w-full h-12 bg-accent hover:bg-accent/90 text-lg font-bold">
+          <Button type="submit" className="w-full h-12 bg-red-600 hover:bg-red-700 text-lg font-bold">
             Login
           </Button>
         </form>
