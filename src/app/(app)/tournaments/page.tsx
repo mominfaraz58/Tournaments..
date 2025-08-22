@@ -1,28 +1,58 @@
 
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Tournament } from "@/lib/types";
 import { TournamentCard } from "@/components/tournament-card";
-import { Button } from "@/components/ui/button";
 import { Crown, Gem, Target, Trophy } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-async function getLiveTournaments() {
-  const tournamentsRef = collection(db, 'tournaments');
-  const q = query(tournamentsRef, where('isLive', '==', true));
-  const querySnapshot = await getDocs(q);
-
-  const tournaments: Tournament[] = [];
-  querySnapshot.forEach((doc) => {
-    tournaments.push({ id: doc.id, ...doc.data() } as Tournament);
-  });
-
-  return tournaments;
+function TournamentSkeleton() {
+  return (
+    <div className="flex flex-col space-y-3">
+      <Skeleton className="h-48 w-full rounded-xl" />
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-[250px]" />
+        <Skeleton className="h-4 w-[200px]" />
+      </div>
+      <div className="flex justify-between pt-2">
+         <Skeleton className="h-8 w-24" />
+         <Skeleton className="h-8 w-24" />
+      </div>
+       <Skeleton className="h-12 w-full mt-4" />
+    </div>
+  )
 }
 
-export default async function TournamentsPage() {
-  const liveTournaments = await getLiveTournaments();
+
+export default function TournamentsPage() {
+  const [liveTournaments, setLiveTournaments] = useState<Tournament[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const tournamentsRef = collection(db, 'tournaments');
+    const q = query(tournamentsRef, where('isLive', '==', true));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const tournaments: Tournament[] = [];
+      querySnapshot.forEach((doc) => {
+        tournaments.push({ id: doc.id, ...doc.data() } as Tournament);
+      });
+      setLiveTournaments(tournaments);
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching live tournaments:", error);
+      setLoading(false);
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, []);
+
 
   return (
     <div className="space-y-4">
@@ -74,7 +104,9 @@ export default async function TournamentsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {liveTournaments.length > 0 ? (
+        {loading ? (
+            Array.from({ length: 3 }).map((_, i) => <TournamentSkeleton key={i} />)
+        ) : liveTournaments.length > 0 ? (
             liveTournaments.map((tournament) => (
               <TournamentCard key={tournament.id} tournament={tournament} />
             ))
