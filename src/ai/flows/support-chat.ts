@@ -14,6 +14,12 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { ChatMessage, User } from '@/lib/types';
 
+const ChatMessageSchema = z.object({
+  role: z.enum(['user', 'model']),
+  content: z.string(),
+});
+export type ChatMessageInput = z.infer<typeof ChatMessageSchema>;
+
 const createSupportTicket = ai.defineTool(
   {
     name: 'createSupportTicket',
@@ -22,10 +28,7 @@ const createSupportTicket = ai.defineTool(
       userId: z.string().describe('The ID of the user requesting support.'),
       userFullName: z.string().describe('The full name of the user.'),
       userMobileNo: z.string().describe('The mobile number of the user.'),
-      messages: z.array(z.object({
-        role: z.enum(['user', 'model']),
-        content: z.string(),
-      })).describe('The history of the conversation.'),
+      messages: z.array(ChatMessageSchema).describe('The history of the conversation.'),
     }),
     outputSchema: z.string(),
   },
@@ -51,13 +54,6 @@ const createSupportTicket = ai.defineTool(
   }
 );
 
-
-const ChatMessageSchema = z.object({
-  role: z.enum(['user', 'model']),
-  content: z.string(),
-});
-export type ChatMessageInput = z.infer<typeof ChatMessageSchema>;
-
 const ChatWithSupportInputSchema = z.object({
   messages: z.array(ChatMessageSchema),
   user: z.object({
@@ -78,9 +74,19 @@ export async function chatWithSupport(input: ChatWithSupportInput): Promise<Chat
   return supportChatFlow(input);
 }
 
+const promptInputSchema = z.object({
+    history: z.array(ChatMessageSchema),
+    userId: z.string(),
+    userFullName: z.string(),
+    userMobileNo: z.string(),
+    messages: z.array(ChatMessageSchema),
+});
+
+
 const prompt = ai.definePrompt({
   name: 'supportChatPrompt',
   tools: [createSupportTicket],
+  input: { schema: promptInputSchema },
   system: `You are an expert customer support agent for an eSports tournament app called "Victory Fire". Your goal is to help users with their questions about the app.
 
   **App Features:**
@@ -109,24 +115,29 @@ const supportChatFlow = ai.defineFlow(
   },
   async (input) => {
     const { messages, user } = input;
-    const history = messages.map(msg => ({ role: msg.role, content: msg.content }));
+    
+    // The history for the prompt/model should not include the latest user message,
+    // which is the current query. The prompt function takes history and a new prompt separately.
+    const history = messages.slice(0, -1).map(msg => ({ role: msg.role, content: msg.content }));
+    const currentMessage = messages[messages.length - 1];
 
-    const { output } = await prompt({ 
-        history,
-        // Pass user details to the context for the tool to use
-        userId: user.id,
-        userFullName: user.fullName,
-        userMobileNo: user.mobileNo,
-        messages: messages,
+    const { output } = await prompt({
+      history,
+      prompt: currentMessage.content,
+      // Pass user details to the context for the tool to use
+      userId: user.id,
+      userFullName: user.fullName,
+      userMobileNo: user.mobileNo,
+      messages: messages, // Pass the full history to the tool if needed
     });
 
-    if (output!.toolCalls) {
-        // If a tool was called, the reply is the tool's output.
-        const toolOutput = output!.toolCalls[0].output;
-        return { reply: toolOutput };
+    if (output.toolCalls && output.toolCalls.length > 0) {
+      // If a tool was called, the reply is the tool's output.
+      const toolOutput = output.toolCalls[0].output;
+      return { reply: toolOutput! };
     }
     
     // Otherwise, it's a direct text response.
-    return { reply: output!.text };
+    return { reply: output.text! };
   }
 );
