@@ -11,8 +11,9 @@ import type { User, Referral } from "@/lib/types";
 interface AuthState {
   user: User | null;
   loading: boolean;
+  setUser: React.Dispatch<React.SetStateAction<User | null>>;
   login: (mobileNo: string, password: string) => Promise<{success: boolean, message: string}>;
-  register: (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status' | 'createdAt'> & { referralCode?: string }) => Promise<boolean>;
+  register: (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status' | 'createdAt' | 'profilePicture'> & { referralCode?: string }) => Promise<boolean>;
   logout: () => void;
 }
 
@@ -41,6 +42,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setLoading(false);
     }
   }, []);
+  
+  // This effect updates sessionStorage when user state changes
+  useEffect(() => {
+    if (user) {
+        sessionStorage.setItem("user", JSON.stringify(user));
+    } else {
+        sessionStorage.removeItem("user");
+    }
+  }, [user]);
 
   const login = async (mobileNo: string, password: string): Promise<{success: boolean, message: string}> => {
     setLoading(true);
@@ -61,7 +71,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           createdAt: new Date().toISOString(),
         };
         setUser(adminUser);
-        sessionStorage.setItem("user", JSON.stringify(adminUser));
         router.push("/admin");
         return { success: true, message: "Admin Login Successful" };
       }
@@ -78,7 +87,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         setUser(userData);
-        sessionStorage.setItem("user", JSON.stringify(userData));
         router.push("/tournaments");
         return { success: true, message: "Login Successful" };
       }
@@ -91,7 +99,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const register = async (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status' | 'createdAt'> & { referralCode?: string }): Promise<boolean> => {
+  const register = async (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status' | 'createdAt' | 'profilePicture'> & { referralCode?: string }): Promise<boolean> => {
      setLoading(true);
     try {
       const usersRef = collection(db, "users");
@@ -128,6 +136,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             matchesWon: 0,
             status: 'active',
             createdAt: new Date().toISOString(),
+            profilePicture: '',
         };
 
         const docRef = await addDoc(collection(db, "users"), newUser);
@@ -154,7 +163,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         setUser(userWithId);
-        sessionStorage.setItem("user", JSON.stringify(userWithId));
         router.push("/tournaments");
         return true;
     } catch(e) {
@@ -167,12 +175,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = () => {
     setUser(null);
-    sessionStorage.removeItem("user");
     router.push("/auth/login");
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, setUser, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

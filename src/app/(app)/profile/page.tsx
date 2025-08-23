@@ -21,7 +21,7 @@ import { useWallet } from "@/context/wallet-provider";
 import { useAuth } from "@/context/auth-provider";
 
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -73,7 +73,7 @@ export default function ProfilePage() {
   }
 
   const menuItems = [
-    { icon: UserCog, label: "Edit Profile", href: "#" },
+    { icon: UserCog, label: "Edit Profile", href: "/profile/edit" },
     { icon: Wallet, label: "My Wallet", href: "/wallet" },
     { icon: Bell, label: "Notifications", href: "#" },
     { icon: Youtube, label: "Youtube Channel", href: "#" },
@@ -88,6 +88,7 @@ export default function ProfilePage() {
     <div className="space-y-6">
       <div className="flex flex-col items-center text-center space-y-2">
         <Avatar className="w-24 h-24 text-4xl bg-primary">
+          {user.profilePicture && <AvatarImage src={user.profilePicture} alt={user.fullName} />}
           <AvatarFallback>{user.fullName?.charAt(0).toUpperCase()}</AvatarFallback>
         </Avatar>
         <h1 className="text-2xl font-bold">{user.fullName}</h1>

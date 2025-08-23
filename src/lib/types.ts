@@ -37,6 +37,7 @@ export type User = {
   matchesWon: number;
   status: 'active' | 'pending' | 'blocked';
   createdAt: string;
+  profilePicture?: string;
 };
 
 
