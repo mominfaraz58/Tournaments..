@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { collection, query, where, getDocs, addDoc } from "firebase/firestore";
+import { collection, query, where, getDocs, addDoc, or } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { User, Referral } from "@/lib/types";
 
@@ -97,19 +97,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Add +92 prefix for consistency
       const fullMobileNo = `+92${userData.mobileNo}`;
 
-      const q = query(usersRef, where("mobileNo", "==", fullMobileNo));
+      // Check if user with this mobile number or in-game name already exists.
+      const q = query(usersRef, or(where("mobileNo", "==", fullMobileNo), where("inGameName", "==", userData.inGameName)));
       const querySnapshot = await getDocs(q);
 
       if (!querySnapshot.empty) {
-        console.error("User with this mobile number already exists.");
-        return false;
-      }
-      
-      const q2 = query(usersRef, where("uid", "==", userData.uid));
-      const querySnapshot2 = await getDocs(q2);
-
-       if (!querySnapshot2.empty) {
-        console.error("User with this UID already exists.");
+        console.error("User with this mobile number or in-game name already exists.");
         return false;
       }
       
