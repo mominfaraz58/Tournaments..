@@ -124,7 +124,8 @@ const supportChatFlow = ai.defineFlow(
   async (input) => {
     const { messages, user } = input;
     
-    if (!messages || messages.length === 0) {
+    // Robust check to prevent crashes
+    if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return { reply: "I'm sorry, I didn't receive a message. Could you please send it again?" };
     }
 
