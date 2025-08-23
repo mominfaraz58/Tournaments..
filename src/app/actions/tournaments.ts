@@ -16,7 +16,6 @@ export async function joinTournamentSlot(
       const tournamentRef = doc(db, "tournaments", tournamentId);
       const userRef = doc(db, "users", userId);
       const participantRef = doc(collection(db, "tournaments", tournamentId, "participants"), userId);
-      const slotQueryRef = doc(collection(db, "tournaments", tournamentId, "participants"), `slot_${slotNumber}`);
 
 
       // 1. Check if user already joined this tournament
@@ -25,17 +24,7 @@ export async function joinTournamentSlot(
         throw new Error("You have already registered for this tournament.");
       }
 
-      // 2. Check if the slot is already taken by someone else
-      const allParticipantsCollection = collection(db, "tournaments", tournamentId, "participants");
-      const allParticipantsSnapshot = await transaction.get(collection(db, "tournaments", tournamentId, "participants"));
-
-      const isSlotTaken = allParticipantsSnapshot.docs.some(doc => doc.data().slotNumber === slotNumber);
-      if(isSlotTaken) {
-         throw new Error(`Slot ${slotNumber} has already been taken.`);
-      }
-
-
-      // 3. Check tournament and user data
+      // 2. Check tournament and user data
       const tournamentDoc = await transaction.get(tournamentRef);
       if (!tournamentDoc.exists()) {
         throw new Error("Tournament not found.");
@@ -48,7 +37,7 @@ export async function joinTournamentSlot(
       }
       const userData = userDoc.data();
       
-      // 4. Check funds and slots
+      // 3. Check funds and slots
       if (userData.funds < entryFee) {
         throw new Error("Insufficient funds.");
       }
@@ -56,7 +45,7 @@ export async function joinTournamentSlot(
           throw new Error("This tournament is already full.");
       }
       
-      // 5. Perform updates
+      // 4. Perform updates
       // Deduct funds from user
       transaction.update(userRef, { funds: userData.funds - entryFee });
       
