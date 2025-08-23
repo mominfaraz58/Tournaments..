@@ -1,4 +1,5 @@
 
+
 export type Tournament = {
   id: string;
   name: string;
@@ -14,6 +15,13 @@ export type Tournament = {
   map: string;
   slots: number;
   filledSlots: number;
+  participants?: Participant[]; // Add this for client-side use
+};
+
+export type Participant = {
+  userId: string;
+  slotNumber: number;
+  inGameName: string;
 };
 
 export type User = {

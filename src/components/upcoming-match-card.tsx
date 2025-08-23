@@ -1,13 +1,14 @@
 
+
 "use client";
 
 import Image from "next/image";
 import { Clock, Gem } from "lucide-react";
 import type { Tournament } from "@/lib/types";
-import { useWallet } from "@/context/wallet-provider";
 import { Button } from "./ui/button";
 import { Progress } from "./ui/progress";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 interface UpcomingMatchCardProps {
   tournament: Tournament;
@@ -25,13 +26,8 @@ const InfoItem = ({ label, value, icon: Icon }: { label: string, value: string |
 
 
 export function UpcomingMatchCard({ tournament }: UpcomingMatchCardProps) {
-  const { registerForTournament } = useWallet();
   const [timeLeft, setTimeLeft] = useState("");
 
-  const handleRegister = () => {
-    registerForTournament(tournament.entryFee);
-  };
-  
   useEffect(() => {
     if (!tournament.date) return;
     const interval = setInterval(() => {
@@ -93,9 +89,11 @@ export function UpcomingMatchCard({ tournament }: UpcomingMatchCardProps) {
             <InfoItem label="Type" value={tournament.format} />
             <InfoItem label="Map" value={tournament.map} />
              <div className="flex items-center justify-center p-2 text-center border-b border-muted">
-                <Button size="sm" className="w-full bg-primary/20 text-primary border-2 border-primary hover:bg-primary/30" onClick={handleRegister}>
-                    JOIN
-                </Button>
+                <Link href={`/tournaments/${tournament.id}`} className="w-full">
+                    <Button size="sm" className="w-full bg-primary/20 text-primary border-2 border-primary hover:bg-primary/30">
+                        JOIN
+                    </Button>
+                </Link>
             </div>
         </div>
 
