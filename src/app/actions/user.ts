@@ -39,7 +39,7 @@ export async function updateUserProfile(
   
   const validatedFields = profileFormSchema.safeParse({
     ...rawData,
-    profilePicture: rawData.profilePicture instanceof File ? rawData.profilePicture : undefined,
+    profilePicture: rawData.profilePicture instanceof File && rawData.profilePicture.size > 0 ? rawData.profilePicture : undefined,
   });
 
   if (!validatedFields.success) {
