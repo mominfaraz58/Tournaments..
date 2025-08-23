@@ -76,6 +76,7 @@ export async function chatWithSupport(input: ChatWithSupportInput): Promise<Chat
 
 const promptInputSchema = z.object({
     history: z.array(ChatMessageSchema),
+    prompt: z.string(),
     userId: z.string(),
     userFullName: z.string(),
     userMobileNo: z.string(),
@@ -115,6 +116,11 @@ const supportChatFlow = ai.defineFlow(
   },
   async (input) => {
     const { messages, user } = input;
+
+    if (!messages || messages.length === 0) {
+      // Handle the case where there are no messages to prevent a crash.
+      return { reply: "I'm sorry, I didn't receive a message. Could you please send it again?" };
+    }
     
     // The history for the prompt/model should not include the latest user message,
     // which is the current query. The prompt function takes history and a new prompt separately.
