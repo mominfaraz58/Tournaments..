@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Gem, CircleDollarSign, Search, User, List, Trophy, Save, Users } from "lucide-react";
+import { Gem, CircleDollarSign, Search, User, List, Trophy, Save, Users, UserPlus } from "lucide-react";
 import type { User as UserType } from "@/lib/types";
 
 function SearchSubmitButton() {
@@ -85,6 +85,12 @@ export default function AdminDashboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-2">
+          <Link href="/admin/users">
+             <Button variant="outline" className="w-full">
+                <UserPlus className="mr-2 size-4"/>
+                Manage Users
+             </Button>
+          </Link>
           <Link href="/admin/tournaments">
              <Button variant="outline" className="w-full">
                 <Trophy className="mr-2 size-4"/>

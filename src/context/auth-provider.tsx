@@ -12,7 +12,7 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   login: (mobileNo: string, password: string) => Promise<{success: boolean, message: string}>;
-  register: (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status'> & { referralCode?: string }) => Promise<boolean>;
+  register: (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status' | 'createdAt'> & { referralCode?: string }) => Promise<boolean>;
   logout: () => void;
 }
 
@@ -47,7 +47,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
        // Hardcoded admin check
       if (mobileNo === '03114714992' && password === 'mominbutt') {
-        const adminUser = {
+        const adminUser: User = {
           id: 'admin',
           fullName: 'Admin',
           inGameName: 'Admin',
@@ -58,6 +58,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           funds: 0,
           matchesWon: 0,
           status: 'active' as const,
+          createdAt: new Date().toISOString(),
         };
         setUser(adminUser);
         sessionStorage.setItem("user", JSON.stringify(adminUser));
@@ -90,7 +91,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const register = async (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status'> & { referralCode?: string }): Promise<boolean> => {
+  const register = async (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status' | 'createdAt'> & { referralCode?: string }): Promise<boolean> => {
      setLoading(true);
     try {
       const usersRef = collection(db, "users");
@@ -125,7 +126,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             winnings: 0,
             funds: 0,
             matchesWon: 0,
-            status: 'active'
+            status: 'active',
+            createdAt: new Date().toISOString(),
         };
 
         const docRef = await addDoc(collection(db, "users"), newUser);

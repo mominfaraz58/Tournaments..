@@ -36,6 +36,7 @@ export type User = {
   funds: number;
   matchesWon: number;
   status: 'active' | 'pending' | 'blocked';
+  createdAt: string;
 };
 
 

@@ -2,7 +2,7 @@
 "use server";
 
 import { z } from "zod";
-import { collection, query, where, getDocs, or, doc, updateDoc, runTransaction, addDoc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { collection, query, where, getDocs, or, doc, updateDoc, runTransaction, addDoc, serverTimestamp, writeBatch, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { User, Tournament, Referral } from "@/lib/types";
 import { revalidatePath } from "next/cache";
@@ -354,5 +354,24 @@ export async function rejectReferral(formData: FormData) {
         revalidatePath("/admin/referrals");
     } catch (error) {
         console.error("Error rejecting referral:", error);
+    }
+}
+
+
+export async function getUsers(): Promise<User[]> {
+    try {
+        const usersRef = collection(db, "users");
+        const q = query(usersRef, orderBy("createdAt", "desc"));
+        const querySnapshot = await getDocs(q);
+        
+        const users: User[] = [];
+        querySnapshot.forEach((doc) => {
+            users.push({ id: doc.id, ...doc.data() } as User);
+        });
+
+        return users;
+    } catch (error) {
+        console.error("Error fetching users:", error);
+        return [];
     }
 }
