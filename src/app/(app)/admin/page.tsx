@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Gem, CircleDollarSign, Search, User, List, Trophy, Save } from "lucide-react";
+import { Gem, CircleDollarSign, Search, User, List, Trophy, Save, Users } from "lucide-react";
 import type { User as UserType } from "@/lib/types";
 
 function SearchSubmitButton() {
@@ -89,6 +89,12 @@ export default function AdminDashboardPage() {
              <Button variant="outline" className="w-full">
                 <Trophy className="mr-2 size-4"/>
                 Manage Tournaments
+             </Button>
+          </Link>
+           <Link href="/admin/referrals">
+             <Button variant="outline" className="w-full">
+                <Users className="mr-2 size-4"/>
+                Manage Referrals
              </Button>
           </Link>
           <Link href="/admin/transactions">

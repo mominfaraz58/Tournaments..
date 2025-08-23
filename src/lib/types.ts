@@ -40,10 +40,30 @@ export type LeaderboardEntry = {
 export type Transaction = {
   id: string;
   userId: string;
-  type: 'deposit' | 'withdraw' | 'convert' | 'entry_fee' | 'win' | 'share_sent' | 'share_received' | 'admin_grant';
+  type: 'deposit' | 'withdraw' | 'convert' | 'entry_fee' | 'win' | 'share_sent' | 'share_received' | 'admin_grant' | 'referral_bonus';
   amount: number;
   date: string;
   details?: string;
   status: 'pending' | 'approved' | 'rejected';
   processed?: boolean;
+  user?: User; // Optional: Used in transaction lists
+};
+
+export type Referral = {
+    id: string;
+    referrerId: string;
+    referrerInfo: {
+        fullName: string;
+        mobileNo: string;
+    };
+    newUserId: string;
+    newUserInfo: {
+        fullName: string;
+        inGameName: string;
+        mobileNo: string;
+    };
+    status: 'pending' | 'approved' | 'rejected';
+    createdAt: string;
+    approvedAt?: string;
+    rejectedAt?: string;
 };

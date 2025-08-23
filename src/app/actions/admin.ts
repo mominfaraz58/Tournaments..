@@ -2,9 +2,9 @@
 "use server";
 
 import { z } from "zod";
-import { collection, query, where, getDocs, or, doc, updateDoc, runTransaction, addDoc } from "firebase/firestore";
+import { collection, query, where, getDocs, or, doc, updateDoc, runTransaction, addDoc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { User, Tournament } from "@/lib/types";
+import type { User, Tournament, Referral } from "@/lib/types";
 import { revalidatePath } from "next/cache";
 
 const searchFormSchema = z.object({
@@ -244,5 +244,115 @@ export async function getTournaments(): Promise<Tournament[]> {
     } catch (error) {
         console.error("Error fetching tournaments:", error);
         return [];
+    }
+}
+
+
+const referralActionSchema = z.object({
+    referralId: z.string().min(1),
+    referrerId: z.string().min(1),
+    newUserId: z.string().min(1),
+});
+
+const REFERRAL_BONUS = 50;
+
+export async function approveReferral(formData: FormData) {
+    const validatedFields = referralActionSchema.safeParse({
+        referralId: formData.get("referralId"),
+        referrerId: formData.get("referrerId"),
+        newUserId: formData.get("newUserId"),
+    });
+
+    if (!validatedFields.success) {
+        console.error("Invalid referral data");
+        return;
+    }
+
+    const { referralId, referrerId, newUserId } = validatedFields.data;
+
+    try {
+        await runTransaction(db, async (t) => {
+            const referralRef = doc(db, "referrals", referralId);
+            const referrerRef = doc(db, "users", referrerId);
+            const newUserRef = doc(db, "users", newUserId);
+
+            const referralDoc = await t.get(referralRef);
+            if (!referralDoc.exists() || referralDoc.data().status !== 'pending') {
+                throw new Error("Referral not found or already processed.");
+            }
+
+            const referrerDoc = await t.get(referrerRef);
+            const newUserDoc = await t.get(newUserRef);
+
+            if (!referrerDoc.exists() || !newUserDoc.exists()) {
+                throw new Error("Referrer or new user not found.");
+            }
+
+            // Update balances
+            const referrerData = referrerDoc.data();
+            const newUserData = newUserDoc.data();
+            t.update(referrerRef, { winnings: (referrerData.winnings || 0) + REFERRAL_BONUS });
+            t.update(newUserRef, { winnings: (newUserData.winnings || 0) + REFERRAL_BONUS });
+
+            // Update referral status
+            t.update(referralRef, { status: "approved", approvedAt: new Date().toISOString() });
+
+            // Add transactions for both users
+            const transactionsCollection = collection(db, 'transactions');
+            const timestamp = new Date().toISOString();
+
+            // Referrer's bonus transaction
+             t.set(doc(transactionsCollection), {
+                userId: referrerId,
+                type: 'referral_bonus',
+                amount: REFERRAL_BONUS,
+                date: timestamp,
+                details: `Bonus for referring ${newUserData.inGameName}`,
+                status: 'approved',
+                processed: true
+            });
+
+            // New user's bonus transaction
+            t.set(doc(transactionsCollection), {
+                userId: newUserId,
+                type: 'referral_bonus',
+                amount: REFERRAL_BONUS,
+                date: timestamp,
+                details: `Bonus for being referred by ${referrerData.inGameName}`,
+                status: 'approved',
+                processed: true
+            });
+
+        });
+        revalidatePath("/admin/referrals");
+    } catch (error) {
+        console.error("Error approving referral:", error);
+        // Optionally, return an error message
+    }
+}
+
+export async function rejectReferral(formData: FormData) {
+    const validatedFields = referralActionSchema.safeParse({
+        referralId: formData.get("referralId"),
+        referrerId: formData.get("referrerId"), // Not needed but for consistency
+        newUserId: formData.get("newUserId"), // Not needed but for consistency
+    });
+
+    if (!validatedFields.success) {
+        console.error("Invalid referral data");
+        return;
+    }
+
+    const { referralId } = validatedFields.data;
+
+    try {
+        const referralRef = doc(db, "referrals", referralId);
+        await updateDoc(referralRef, {
+            status: "rejected",
+            rejectedAt: new Date().toISOString()
+        });
+        revalidatePath("/admin/referrals");
+    } catch (error) {
+        console.error("Error rejecting referral:", error);
     }
 }

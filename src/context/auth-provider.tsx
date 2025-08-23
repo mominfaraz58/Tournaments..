@@ -5,14 +5,14 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, addDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { User } from "@/lib/types";
+import type { User, Referral } from "@/lib/types";
 
 
 interface AuthState {
   user: User | null;
   loading: boolean;
   login: (mobileNo: string, password: string) => Promise<{success: boolean, message: string}>;
-  register: (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status'>) => Promise<boolean>;
+  register: (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status'> & { referralCode?: string }) => Promise<boolean>;
   logout: () => void;
 }
 
@@ -90,7 +90,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const register = async (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status'>): Promise<boolean> => {
+  const register = async (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status'> & { referralCode?: string }): Promise<boolean> => {
      setLoading(true);
     try {
       const usersRef = collection(db, "users");
@@ -112,9 +112,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         console.error("User with this UID already exists.");
         return false;
       }
+      
+      let referrer: User | null = null;
+      if (userData.referralCode) {
+        const referrerQuery = query(usersRef, where("referralCode", "==", userData.referralCode));
+        const referrerSnapshot = await getDocs(referrerQuery);
+        if (!referrerSnapshot.empty) {
+            referrer = { id: referrerSnapshot.docs[0].id, ...referrerSnapshot.docs[0].data() } as User;
+        }
+      }
 
         const newUser: Omit<User, 'id'> = {
-            ...userData,
+            fullName: userData.fullName,
+            inGameName: userData.inGameName,
+            uid: userData.uid,
+            password: userData.password,
             mobileNo: fullMobileNo,
             referralCode: generateReferralCode(),
             winnings: 0,
@@ -126,6 +138,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const docRef = await addDoc(collection(db, "users"), newUser);
         
         const userWithId = { ...newUser, id: docRef.id };
+
+        if (referrer) {
+            const referralData: Omit<Referral, 'id'> = {
+                referrerId: referrer.id,
+                referrerInfo: {
+                    fullName: referrer.fullName,
+                    mobileNo: referrer.mobileNo,
+                },
+                newUserId: userWithId.id,
+                newUserInfo: {
+                    fullName: userWithId.fullName,
+                    inGameName: userWithId.inGameName,
+                    mobileNo: userWithId.mobileNo,
+                },
+                status: 'pending',
+                createdAt: new Date().toISOString(),
+            };
+            await addDoc(collection(db, "referrals"), referralData);
+        }
+
         setUser(userWithId);
         sessionStorage.setItem("user", JSON.stringify(userWithId));
         router.push("/tournaments");
