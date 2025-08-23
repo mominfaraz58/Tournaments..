@@ -53,15 +53,20 @@ const MenuItem = ({
   icon: React.ElementType;
   label: string;
   href: string;
-}) => (
-  <Link href={href} className="w-full">
-    <div className="flex items-center p-4 bg-card rounded-lg mb-2 hover:bg-card/80 transition-colors">
-      <Icon className="size-6 text-primary mr-4" />
-      <span className="flex-1 font-semibold text-lg">{label}</span>
-      <ChevronRight className="size-6 text-muted-foreground" />
-    </div>
-  </Link>
-);
+}) => {
+  const isExternal = href.startsWith('http');
+  const linkProps = isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+
+  return (
+    <Link href={href} {...linkProps} className="w-full">
+      <div className="flex items-center p-4 bg-card rounded-lg mb-2 hover:bg-card/80 transition-colors">
+        <Icon className="size-6 text-primary mr-4" />
+        <span className="flex-1 font-semibold text-lg">{label}</span>
+        <ChevronRight className="size-6 text-muted-foreground" />
+      </div>
+    </Link>
+  );
+};
 
 export default function ProfilePage() {
   const { diamonds, matchesWon } = useWallet();
