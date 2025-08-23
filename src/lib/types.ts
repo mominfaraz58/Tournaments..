@@ -1,5 +1,4 @@
 
-
 export type Tournament = {
   id: string;
   name: string;
@@ -17,10 +16,16 @@ export type Tournament = {
   filledSlots: number;
   participants?: Participant[]; // Add this for client-side use
   winners?: {
-      firstPlace?: string;
-      secondPlace?: string;
-      thirdPlace?: string;
-  }
+    firstPlace?: string;
+    firstPlaceUid?: string;
+    firstPlacePrize?: number;
+    secondPlace?: string;
+    secondPlaceUid?: string;
+    secondPlacePrize?: number;
+    thirdPlace?: string;
+    thirdPlaceUid?: string;
+    thirdPlacePrize?: number;
+  };
 };
 
 export type Participant = {
@@ -45,7 +50,6 @@ export type User = {
   profilePicture?: string;
 };
 
-
 export type LeaderboardEntry = {
   rank: number;
   playerName: string;
@@ -55,7 +59,16 @@ export type LeaderboardEntry = {
 export type Transaction = {
   id: string;
   userId: string;
-  type: 'deposit' | 'withdraw' | 'convert' | 'entry_fee' | 'win' | 'share_sent' | 'share_received' | 'admin_grant' | 'referral_bonus';
+  type:
+    | 'deposit'
+    | 'withdraw'
+    | 'convert'
+    | 'entry_fee'
+    | 'win'
+    | 'share_sent'
+    | 'share_received'
+    | 'admin_grant'
+    | 'referral_bonus';
   amount: number;
   date: string;
   details?: string;
@@ -65,29 +78,29 @@ export type Transaction = {
 };
 
 export type Referral = {
-    id: string;
-    referrerId: string;
-    referrerInfo: {
-        fullName: string;
-        mobileNo: string;
-    };
-    newUserId: string;
-    newUserInfo: {
-        fullName: string;
-        inGameName: string;
-        mobileNo: string;
-    };
-    status: 'pending' | 'approved' | 'rejected';
-    createdAt: string;
-    approvedAt?: string;
-    rejectedAt?: string;
+  id: string;
+  referrerId: string;
+  referrerInfo: {
+    fullName: string;
+    mobileNo: string;
+  };
+  newUserId: string;
+  newUserInfo: {
+    fullName: string;
+    inGameName: string;
+    mobileNo: string;
+  };
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
+  approvedAt?: string;
+  rejectedAt?: string;
 };
 
 export type Notification = {
-    id: string;
-    title: string;
-    message: string;
-    createdAt: string;
+  id: string;
+  title: string;
+  message: string;
+  createdAt: string;
 };
 
 export type ChatMessage = {
