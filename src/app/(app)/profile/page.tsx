@@ -85,8 +85,8 @@ export default function ProfilePage() {
     { icon: Headset, label: "Contact Us", href: "https://wa.me/923114714991" },
     { icon: HelpCircle, label: "FAQ", href: "/support" },
     { icon: Info, label: "About Us", href: "/about" },
-    { icon: Shield, label: "Privacy Policy", href: "#" },
-    { icon: FileText, label: "Terms & Conditions", href: "#" },
+    { icon: Shield, label: "Privacy Policy", href: "/privacy-policy" },
+    { icon: FileText, label: "Terms & Conditions", href: "/terms-and-conditions" },
   ];
 
   return (
