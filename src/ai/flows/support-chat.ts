@@ -9,7 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { ChatMessage, User } from '@/lib/types';
@@ -117,10 +117,14 @@ const supportChatFlow = ai.defineFlow(
   async (input) => {
     const { messages, user } = input;
     
-    const currentMessage = messages?.[messages.length - 1];
-
-    if (!messages || messages.length === 0 || !currentMessage) {
+    if (!messages || messages.length === 0) {
       return { reply: "I'm sorry, I didn't receive a message. Could you please send it again?" };
+    }
+
+    const currentMessage = messages[messages.length - 1];
+    
+    if (!currentMessage || typeof currentMessage.content !== 'string') {
+       return { reply: "I'm sorry, I received an invalid message. Could you please try again?" };
     }
     
     // The history for the prompt/model should not include the latest user message,
