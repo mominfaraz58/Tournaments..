@@ -16,6 +16,11 @@ export type Tournament = {
   slots: number;
   filledSlots: number;
   participants?: Participant[]; // Add this for client-side use
+  winners?: {
+      firstPlace?: string;
+      secondPlace?: string;
+      thirdPlace?: string;
+  }
 };
 
 export type Participant = {

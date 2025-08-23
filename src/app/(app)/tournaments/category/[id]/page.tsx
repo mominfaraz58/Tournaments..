@@ -48,9 +48,23 @@ export default function TournamentCategoryPage({ params }: { params: { id: strin
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const liveTournaments: Tournament[] = [];
+      const now = new Date();
+      // Add 15 minutes to the tournament date for the grace period
+      const gracePeriod = 15 * 60 * 1000; 
+
       querySnapshot.forEach((doc) => {
-        liveTournaments.push({ id: doc.id, ...doc.data() } as Tournament);
+        const tournament = { id: doc.id, ...doc.data() } as Tournament;
+        const tournamentDate = new Date(tournament.date);
+        
+        // Only show tournaments that have not ended yet (plus grace period)
+        if (tournamentDate.getTime() + gracePeriod > now.getTime()) {
+           liveTournaments.push(tournament);
+        }
       });
+
+      // Sort by date ascending (soonest first)
+      liveTournaments.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
       setTournaments(liveTournaments);
       setLoading(false);
     }, (error) => {

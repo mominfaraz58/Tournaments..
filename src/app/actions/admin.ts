@@ -230,15 +230,21 @@ export async function createTournament(formData: FormData) {
     }
 }
 
-export async function getTournaments(): Promise<Tournament[]> {
+export async function getTournaments(filter: 'all' | 'completed' = 'all'): Promise<Tournament[]> {
     try {
         const tournamentsRef = collection(db, "tournaments");
-        const querySnapshot = await getDocs(tournamentsRef);
+        const q = query(tournamentsRef, orderBy("date", "desc"));
+        const querySnapshot = await getDocs(q);
         
         const tournaments: Tournament[] = [];
         querySnapshot.forEach((doc) => {
             tournaments.push({ id: doc.id, ...doc.data() } as Tournament);
         });
+
+        if (filter === 'completed') {
+            const now = new Date();
+            return tournaments.filter(t => new Date(t.date) < now);
+        }
 
         return tournaments;
     } catch (error) {
@@ -411,5 +417,44 @@ export async function sendNotification(
     } catch (error) {
         console.error("Error sending notification:", error);
         return { error: "Failed to send notification." };
+    }
+}
+
+const setWinnersSchema = z.object({
+  tournamentId: z.string().min(1),
+  firstPlace: z.string().optional(),
+  secondPlace: z.string().optional(),
+  thirdPlace: z.string().optional(),
+});
+
+type SetWinnersState = {
+    message?: string | null;
+    error?: string | null;
+}
+
+export async function setTournamentWinners(
+    prevState: SetWinnersState,
+    formData: FormData
+): Promise<SetWinnersState> {
+    const validatedFields = setWinnersSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return { error: "Invalid data provided." };
+    }
+
+    const { tournamentId, firstPlace, secondPlace, thirdPlace } = validatedFields.data;
+
+    try {
+        const tournamentRef = doc(db, 'tournaments', tournamentId);
+        await updateDoc(tournamentRef, {
+            'winners.firstPlace': firstPlace,
+            'winners.secondPlace': secondPlace,
+            'winners.thirdPlace': thirdPlace,
+        });
+        revalidatePath('/admin/winners');
+        return { message: "Winner information has been saved successfully!" };
+    } catch (error) {
+        console.error("Error setting tournament winners:", error);
+        return { error: "Failed to save winner information." };
     }
 }
