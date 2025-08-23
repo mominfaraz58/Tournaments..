@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useActionState, useFormStatus } from "react-dom";
+import { useActionState, useFormStatus } from "react";
 import Link from "next/link";
 import { sendNotification } from "@/app/actions/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,14 +58,14 @@ export default function AdminNotificationsPage() {
         </CardContent>
       </Card>
 
-      {state.error && (
+      {state?.error && (
         <Alert variant="destructive" className="mt-4">
           <AlertTitle>Send Failed</AlertTitle>
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}
 
-      {state.message && (
+      {state?.message && (
         <Alert variant="default" className="mt-4 bg-green-800">
           <AlertTitle>Success</AlertTitle>
           <AlertDescription>{state.message}</AlertDescription>

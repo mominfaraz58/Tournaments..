@@ -1,9 +1,8 @@
 
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useFormStatus } from "react";
 import Link from "next/link";
-import { useFormStatus } from "react-dom";
 import { searchUser, updateUserBalances } from "@/app/actions/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -55,13 +54,13 @@ function UserDetails({ user }: { user: UserType }) {
                     <UpdateSubmitButton />
                  </form>
 
-                  {updateState.error && (
+                  {updateState?.error && (
                     <Alert variant="destructive" className="mt-4">
                       <AlertTitle>Update Failed</AlertTitle>
                       <AlertDescription>{updateState.error}</AlertDescription>
                     </Alert>
                   )}
-                  {updateState.message && (
+                  {updateState?.message && (
                     <Alert variant="default" className="mt-4 bg-green-800">
                       <AlertTitle>Success</AlertTitle>
                       <AlertDescription>{updateState.message}</AlertDescription>
@@ -144,14 +143,14 @@ export default function AdminDashboardPage() {
         </CardContent>
       </Card>
 
-      {state.error && (
+      {state?.error && (
         <Alert variant="destructive">
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}
 
-      {state.user && <UserDetails user={state.user} />}
+      {state?.user && <UserDetails user={state.user} />}
     </div>
   );
 }
