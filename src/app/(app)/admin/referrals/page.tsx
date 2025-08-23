@@ -10,13 +10,16 @@ import Link from 'next/link';
 
 async function getPendingReferrals() {
   const referralsRef = collection(db, 'referrals');
-  const q = query(referralsRef, where('status', '==', 'pending'), orderBy('createdAt', 'desc'));
+  const q = query(referralsRef, where('status', '==', 'pending'));
   const querySnapshot = await getDocs(q);
 
   const referrals: Referral[] = [];
   querySnapshot.forEach((doc) => {
     referrals.push({ id: doc.id, ...doc.data() } as Referral);
   });
+  
+  // Sort by date in code to avoid needing a composite index
+  referrals.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   return referrals;
 }
