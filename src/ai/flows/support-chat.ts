@@ -116,19 +116,16 @@ const supportChatFlow = ai.defineFlow(
   },
   async (input) => {
     const { messages, user } = input;
+    
+    const currentMessage = messages?.[messages.length - 1];
 
-    if (!messages || messages.length === 0) {
+    if (!messages || messages.length === 0 || !currentMessage) {
       return { reply: "I'm sorry, I didn't receive a message. Could you please send it again?" };
     }
     
     // The history for the prompt/model should not include the latest user message,
     // which is the current query. The prompt function takes history and a new prompt separately.
     const history = messages.slice(0, -1).map(msg => ({ role: msg.role, content: msg.content }));
-    const currentMessage = messages[messages.length - 1];
-
-    if (!currentMessage) {
-        return { reply: "An unexpected error occurred. Please try sending your message again." };
-    }
 
     const { output } = await prompt({
       history,
