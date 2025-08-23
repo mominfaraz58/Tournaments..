@@ -10,6 +10,8 @@ export const ai = genkit({
       firestore: {
         collection: 'genkit-flows',
       },
+      flowStateStore: true,
+      traceStore: true,
     }),
   ],
   model: 'googleai/gemini-1.5-flash',
