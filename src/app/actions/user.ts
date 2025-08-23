@@ -14,14 +14,14 @@ const profileFormSchema = z.object({
   inGameName: z.string().min(3, "In-game name must be at least 3 characters"),
   uid: z.string().min(5, "In-game UID is required"),
   profilePicture: z
-    .instanceof(File)
+    .any()
     .optional()
     .refine(
-      (file) => !file || file.size <= 1024 * 1024 * 5, // 5MB max size
+      (file) => !file || (file instanceof File && file.size <= 1024 * 1024 * 5), // 5MB max size
       "Max file size is 5MB."
     )
     .refine(
-      (file) => !file || file.type.startsWith("image/"),
+      (file) => !file || (file instanceof File && file.type.startsWith("image/")),
       "Only image files are allowed."
     ),
 });
@@ -39,7 +39,7 @@ export async function updateUserProfile(
   
   const validatedFields = profileFormSchema.safeParse({
     ...rawData,
-    profilePicture: rawData.profilePicture instanceof File && rawData.profilePicture.size > 0 ? rawData.profilePicture : undefined,
+    profilePicture: rawData.profilePicture,
   });
 
   if (!validatedFields.success) {
@@ -55,13 +55,13 @@ export async function updateUserProfile(
     const userRef = doc(db, "users", userId);
     let profilePictureUrl: string | undefined = undefined;
 
-    if (profilePicture) {
+    if (profilePicture && profilePicture instanceof File && profilePicture.size > 0) {
       const storageRef = ref(storage, `profile_pictures/${userId}/${profilePicture.name}`);
       const snapshot = await uploadBytes(storageRef, profilePicture);
       profilePictureUrl = await getDownloadURL(snapshot.ref);
     }
     
-    const updateData: Partial<User> = {
+    const updateData: { [key: string]: any } = {
       fullName,
       inGameName,
       uid,
