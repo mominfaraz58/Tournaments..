@@ -15,9 +15,10 @@ import {
   serverTimestamp,
   writeBatch,
   orderBy,
+  getDoc,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import type { User, Tournament, Referral } from '@/lib/types';
+import type { User, Tournament, Referral, Participant } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 const searchFormSchema = z.object({
@@ -60,7 +61,7 @@ export async function searchUser(
 
     const querySnapshot = await getDocs(q);
 
-    if (querySnapshot.empty) {
+if (querySnapshot.empty) {
       return {
         user: null,
         error: 'No user found with that mobile number, name, or UID.',
@@ -496,12 +497,20 @@ export async function setTournamentWinners(
   try {
     await runTransaction(db, async (transaction) => {
       const tournamentRef = doc(db, 'tournaments', tournamentId);
+       const tournamentDoc = await transaction.get(tournamentRef);
+        if (!tournamentDoc.exists()) {
+            throw new Error("Tournament not found.");
+        }
+        const tournamentData = tournamentDoc.data();
 
       // Save winner names to tournament doc
       transaction.update(tournamentRef, {
-        'winners.firstPlace': firstPlace || '',
-        'winners.secondPlace': secondPlace || '',
-        'winners.thirdPlace': thirdPlace || '',
+        'winners.firstPlace': firstPlace || null,
+        'winners.secondPlace': secondPlace || null,
+        'winners.thirdPlace': thirdPlace || null,
+        'winners.firstPlaceUid': firstPlaceUid || null,
+        'winners.secondPlaceUid': secondPlaceUid || null,
+        'winners.thirdPlaceUid': thirdPlaceUid || null,
         'winners.firstPlacePrize': firstPlacePrize || 0,
         'winners.secondPlacePrize': secondPlacePrize || 0,
         'winners.thirdPlacePrize': thirdPlacePrize || 0,
@@ -531,7 +540,7 @@ export async function setTournamentWinners(
                     type: 'win',
                     amount: winner.prize,
                     date: new Date().toISOString(),
-                    details: `Prize for tournament ${tournamentId}`,
+                    details: `Prize for tournament ${tournamentData.name}`,
                     status: 'approved',
                     processed: true
                 });
@@ -550,4 +559,28 @@ export async function setTournamentWinners(
     console.error('Error setting tournament winners:', error);
     return { error: 'Failed to save winner information.' };
   }
+}
+
+
+export async function getTournamentParticipants(tournamentId: string): Promise<(Participant & { user: User | null })[]> {
+    try {
+        const participantsRef = collection(db, 'tournaments', tournamentId, 'participants');
+        const participantsSnapshot = await getDocs(participantsRef);
+
+        const participants: (Participant & { user: User | null })[] = [];
+
+        for (const pDoc of participantsSnapshot.docs) {
+            const participantData = pDoc.data() as Participant;
+            const userRef = doc(db, 'users', participantData.userId);
+            const userSnap = await getDoc(userRef);
+            const user = userSnap.exists() ? userSnap.data() as User : null;
+            participants.push({ ...participantData, user });
+        }
+        
+        return participants;
+
+    } catch (error) {
+        console.error("Error fetching participants:", error);
+        return [];
+    }
 }
