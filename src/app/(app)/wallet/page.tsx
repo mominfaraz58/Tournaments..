@@ -229,6 +229,7 @@ export default function WalletPage() {
                </div>
 
                 <div>
+                    <PaymentDetailsCard method="SadaPay (Accepts Google Pay)" name="Saima" number="03114714991" />
                     <PaymentDetailsCard method="Easypaisa" name="Saima" number="03114714991" />
                     <PaymentDetailsCard method="Jazzcash" name="Saima" number="03114714991" />
                 </div>
