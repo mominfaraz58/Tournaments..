@@ -123,8 +123,8 @@ const supportChatFlow = ai.defineFlow(
 
     const currentMessage = messages[messages.length - 1];
     
-    if (!currentMessage || typeof currentMessage.content !== 'string') {
-       return { reply: "I'm sorry, I received an invalid message. Could you please try again?" };
+    if (!currentMessage || typeof currentMessage.content !== 'string' || currentMessage.content.trim() === '') {
+       return { reply: "I'm sorry, I received an invalid or empty message. Could you please try again?" };
     }
     
     // The history for the prompt/model should not include the latest user message,
