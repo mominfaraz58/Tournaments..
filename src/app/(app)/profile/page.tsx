@@ -82,7 +82,7 @@ export default function ProfilePage() {
     { icon: Wallet, label: "My Wallet", href: "/wallet" },
     { icon: Bell, label: "Notifications", href: "/notifications" },
     { icon: Youtube, label: "Youtube Channel", href: "https://www.youtube.com/@prbattle" },
-    { icon: Headset, label: "Customer Support", href: "#" },
+    { icon: Headset, label: "Customer Support", href: "/support" },
     { icon: HelpCircle, label: "FAQ", href: "#" },
     { icon: Info, label: "About Us", href: "#" },
     { icon: Shield, label: "Privacy Policy", href: "#" },

@@ -84,3 +84,21 @@ export type Notification = {
     message: string;
     createdAt: string;
 };
+
+export type ChatMessage = {
+  role: 'user' | 'model';
+  content: string;
+};
+
+export type SupportTicket = {
+  id: string;
+  userId: string;
+  userInfo: {
+    fullName: string;
+    mobileNo: string;
+  };
+  messages: ChatMessage[];
+  status: 'open' | 'closed';
+  createdAt: string;
+  updatedAt: string;
+};
