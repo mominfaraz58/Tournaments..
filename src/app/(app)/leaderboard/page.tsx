@@ -61,7 +61,7 @@ export default async function LeaderboardPage() {
           </TableHeader>
           <TableBody>
             {leaderboard.map((entry) => (
-              <TableRow key={entry.rank} className="font-medium border-b border-muted">
+              <TableRow key={entry.playerName} className="font-medium border-b border-muted">
                 <TableCell className="text-center">
                   <Rank rank={entry.rank} />
                 </TableCell>
