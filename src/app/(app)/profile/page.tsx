@@ -82,9 +82,9 @@ export default function ProfilePage() {
     { icon: Wallet, label: "My Wallet", href: "/wallet" },
     { icon: Bell, label: "Notifications", href: "/notifications" },
     { icon: Youtube, label: "Youtube Channel", href: "https://www.youtube.com/@prbattle" },
-    { icon: Headset, label: "Customer Support", href: "/support" },
-    { icon: HelpCircle, label: "FAQ", href: "#" },
-    { icon: Info, label: "About Us", href: "#" },
+    { icon: Headset, label: "Contact Us", href: "https://wa.me/923114714991" },
+    { icon: HelpCircle, label: "FAQ", href: "/support" },
+    { icon: Info, label: "About Us", href: "/about" },
     { icon: Shield, label: "Privacy Policy", href: "#" },
     { icon: FileText, label: "Terms & Conditions", href: "#" },
   ];
