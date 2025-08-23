@@ -56,13 +56,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
     try {
        // Hardcoded admin check
-      if (mobileNo === '03114714992' && password === 'mominbutt') {
+      if (mobileNo === '03131448670' && password === 'rehmahadi41') {
         const adminUser: User = {
           id: 'admin',
           fullName: 'Admin',
           inGameName: 'Admin',
           uid: 'admin',
-          mobileNo: '03114714992',
+          mobileNo: '03131448670',
           referralCode: 'ADMIN',
           winnings: 0,
           funds: 0,
