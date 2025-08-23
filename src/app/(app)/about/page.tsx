@@ -13,13 +13,13 @@ export default function AboutUsPage() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p>
-          Welcome to PR Battle, the premier eSports platform for Free Fire enthusiasts in Pakistan. 
+          Welcome to Duel vault, the premier eSports platform for Free Fire enthusiasts in Pakistan. 
           Our mission is to provide a fair, competitive, and rewarding environment for gamers of all skill levels.
         </p>
         <p>
           We host a variety of tournaments, from intense solo battles to strategic squad-based warfare, 
           ensuring there's always a challenge waiting for you. With a commitment to fair play and a growing community, 
-          PR Battle is the ultimate destination to test your skills, win amazing prizes, and connect with fellow gamers.
+          Duel vault is the ultimate destination to test your skills, win amazing prizes, and connect with fellow gamers.
         </p>
         <p>
           Join us today and forge your path to victory!

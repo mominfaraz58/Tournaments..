@@ -81,7 +81,7 @@ export default function ProfilePage() {
     { icon: UserCog, label: "Edit Profile", href: "/profile/edit" },
     { icon: Wallet, label: "My Wallet", href: "/wallet" },
     { icon: Bell, label: "Notifications", href: "/notifications" },
-    { icon: Youtube, label: "Youtube Channel", href: "https://www.youtube.com/@prbattle" },
+    { icon: Youtube, label: "Youtube Channel", href: "https://www.youtube.com/@duelvault" },
     { icon: Headset, label: "Contact Us", href: "https://wa.me/923114714991" },
     { icon: HelpCircle, label: "FAQ", href: "/support" },
     { icon: Info, label: "About Us", href: "/about" },

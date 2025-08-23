@@ -5,7 +5,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/auth-provider';
 
 export const metadata: Metadata = {
-  title: 'PR Battle',
+  title: 'Duel vault',
   description: 'A competitive eSports platform for Free Fire tournaments in Pakistan.',
 };
 
