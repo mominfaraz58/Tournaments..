@@ -118,7 +118,6 @@ const supportChatFlow = ai.defineFlow(
     const { messages, user } = input;
 
     if (!messages || messages.length === 0) {
-      // Handle the case where there are no messages to prevent a crash.
       return { reply: "I'm sorry, I didn't receive a message. Could you please send it again?" };
     }
     
@@ -126,6 +125,10 @@ const supportChatFlow = ai.defineFlow(
     // which is the current query. The prompt function takes history and a new prompt separately.
     const history = messages.slice(0, -1).map(msg => ({ role: msg.role, content: msg.content }));
     const currentMessage = messages[messages.length - 1];
+
+    if (!currentMessage) {
+        return { reply: "An unexpected error occurred. Please try sending your message again." };
+    }
 
     const { output } = await prompt({
       history,
