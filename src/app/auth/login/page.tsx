@@ -20,7 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const formSchema = z.object({
   mobileNo: z.string().min(1, "Mobile number is required"),
-  password: z.string().min(1, "Password is required"),
+  password: z.string().min(1, "Password or code is required"),
 });
 
 export default function LoginPage() {
@@ -83,7 +83,7 @@ export default function LoginPage() {
                 <FormControl>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-muted-foreground" />
-                    <Input type="password" placeholder="Password" className="pl-10 h-12" {...field} />
+                    <Input type="password" placeholder="Password / Verification Code" className="pl-10 h-12" {...field} />
                   </div>
                 </FormControl>
                 <FormMessage />

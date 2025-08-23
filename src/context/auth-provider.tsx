@@ -12,7 +12,7 @@ interface AuthState {
   user: User | null;
   loading: boolean;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
-  login: (mobileNo: string, password: string) => Promise<{success: boolean, message: string}>;
+  login: (mobileNo: string, passwordOrCode: string) => Promise<{success: boolean, message: string}>;
   register: (userData: Omit<User, 'id' | 'referralCode' | 'winnings' | 'funds' | 'matchesWon' | 'status' | 'createdAt' | 'profilePicture'> & { referralCode?: string }) => Promise<boolean>;
   logout: () => void;
 }
@@ -52,11 +52,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [user]);
 
-  const login = async (mobileNo: string, password: string): Promise<{success: boolean, message: string}> => {
+  const login = async (mobileNo: string, passwordOrCode: string): Promise<{success: boolean, message: string}> => {
     setLoading(true);
     try {
        // Hardcoded admin check
-      if (mobileNo === '03131448670' && password === 'rehmahadi41') {
+      if (mobileNo === '03131448670' && passwordOrCode === 'rehmahadi41') {
         const adminUser: User = {
           id: 'admin',
           fullName: 'Admin',
@@ -75,7 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return { success: true, message: "Admin Login Successful" };
       }
       const usersRef = collection(db, "users");
-      const q = query(usersRef, where("mobileNo", "==", `+92${mobileNo}`), where("password", "==", password));
+      const q = query(usersRef, where("mobileNo", "==", `+92${mobileNo}`), where("password", "==", passwordOrCode));
       const querySnapshot = await getDocs(q);
       
       if (!querySnapshot.empty) {
@@ -90,7 +90,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         router.push("/tournaments");
         return { success: true, message: "Login Successful" };
       }
-      return { success: false, message: "Invalid mobile number or password." };
+      return { success: false, message: "Invalid mobile number or password/code." };
     } catch (e) {
       console.error("Login failed: ", e);
       return { success: false, message: "An error occurred during login." };
