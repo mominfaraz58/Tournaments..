@@ -75,7 +75,7 @@ export default function ProfilePage() {
   const menuItems = [
     { icon: UserCog, label: "Edit Profile", href: "/profile/edit" },
     { icon: Wallet, label: "My Wallet", href: "/wallet" },
-    { icon: Bell, label: "Notifications", href: "#" },
+    { icon: Bell, label: "Notifications", href: "/notifications" },
     { icon: Youtube, label: "Youtube Channel", href: "#" },
     { icon: Headset, label: "Customer Support", href: "#" },
     { icon: HelpCircle, label: "FAQ", href: "#" },

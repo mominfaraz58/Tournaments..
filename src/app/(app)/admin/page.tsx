@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Gem, CircleDollarSign, Search, User, List, Trophy, Save, Users, UserPlus } from "lucide-react";
+import { Gem, CircleDollarSign, Search, User, List, Trophy, Save, Users, UserPlus, Bell } from "lucide-react";
 import type { User as UserType } from "@/lib/types";
 
 function SearchSubmitButton() {
@@ -107,6 +107,12 @@ export default function AdminDashboardPage() {
              <Button variant="outline" className="w-full">
                 <List className="mr-2 size-4"/>
                 View Pending Transactions
+             </Button>
+          </Link>
+           <Link href="/admin/notifications">
+             <Button variant="outline" className="w-full">
+                <Bell className="mr-2 size-4"/>
+                Send Notification
              </Button>
           </Link>
         </CardContent>

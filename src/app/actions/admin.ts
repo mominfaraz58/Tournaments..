@@ -375,3 +375,41 @@ export async function getUsers(): Promise<User[]> {
         return [];
     }
 }
+
+
+const notificationSchema = z.object({
+    title: z.string().min(1, "Title cannot be empty."),
+    message: z.string().min(1, "Message cannot be empty."),
+});
+
+type NotificationState = {
+    message?: string | null;
+    error?: string | null;
+}
+
+export async function sendNotification(
+  prevState: NotificationState,
+  formData: FormData
+): Promise<NotificationState> {
+    const validatedFields = notificationSchema.safeParse({
+        title: formData.get("title"),
+        message: formData.get("message"),
+    });
+
+    if (!validatedFields.success) {
+        return { error: "Title and message are required." };
+    }
+
+    try {
+        await addDoc(collection(db, "notifications"), {
+            ...validatedFields.data,
+            createdAt: new Date().toISOString(),
+        });
+        revalidatePath("/admin/notifications");
+        revalidatePath("/notifications");
+        return { message: "Notification sent successfully!" };
+    } catch (error) {
+        console.error("Error sending notification:", error);
+        return { error: "Failed to send notification." };
+    }
+}
