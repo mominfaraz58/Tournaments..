@@ -7,13 +7,7 @@ import {gemini15Flash} from '@genkit-ai/googleai';
 export const ai = genkit({
   plugins: [
     googleAI(),
-    firebase({
-      firestore: {
-        collection: 'genkit-flows',
-      },
-      flowStateStore: true,
-      traceStore: true,
-    }),
+    firebase(),
   ],
   model: 'googleai/gemini-1.5-flash',
   flowStateStore: 'firebase',
