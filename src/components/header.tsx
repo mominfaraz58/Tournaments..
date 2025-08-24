@@ -8,6 +8,7 @@ import { Button } from "./ui/button";
 import Image from "next/image";
 import { SidebarTrigger } from "./ui/sidebar";
 import Link from "next/link";
+import { Logo } from "./logo";
 
 export function Header() {
   const { logout } = useAuth();
@@ -18,8 +19,7 @@ export function Header() {
          <div className="md:hidden">
           <SidebarTrigger />
         </div>
-        <Image src="https://placehold.co/40x40.png" alt="SJ Battle Logo" data-ai-hint="flaming logo" width={40} height={40} className="rounded-md" />
-        <h1 className="text-xl font-bold text-foreground">SJ BATTLE</h1>
+        <Logo />
       </div>
       <div className="flex items-center gap-2">
          <Link href="/notifications">
