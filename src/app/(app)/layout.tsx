@@ -3,14 +3,14 @@
 
 import Link from "next/link";
 import { redirect, usePathname } from "next/navigation";
-import { Gift, Home, User, Users, Wallet, Wrench } from "lucide-react";
+import { Gift, Home, User, Users, Wallet, Wrench, Download } from "lucide-react";
 import Image from "next/image";
 
 import { BottomNav } from "@/components/bottom-nav";
 import { Header } from "@/components/header";
 import { useAuth } from "@/context/auth-provider";
 import { useEffect, useState } from "react";
-import { getMaintenanceStatus } from "@/app/actions/admin";
+import { getAppSettings } from "@/app/actions/admin";
 import {
   Sidebar,
   SidebarContent,
@@ -22,6 +22,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/logo";
+import { Button } from "@/components/ui/button";
 
 const navItems = [
   { href: "/tournaments", label: "Home", icon: Home },
@@ -31,14 +32,13 @@ const navItems = [
   { href: "/profile", label: "Profile", icon: User },
 ];
 
-function MaintenancePage() {
+function MaintenancePage({ message, apkLink }: { message?: string, apkLink?: string }) {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
             <Wrench className="size-24 text-primary animate-bounce"/>
             <h1 className="text-4xl font-bold mt-4">Under Maintenance</h1>
-            <p className="text-muted-foreground mt-2">
-                We are currently performing scheduled maintenance.
-                We should be back online shortly. Thank you for your patience.
+            <p className="text-muted-foreground mt-2 max-w-md">
+                {message || "We are currently performing scheduled maintenance. We should be back online shortly. Thank you for your patience."}
             </p>
              <Image 
                 src="https://placehold.co/300x200.png"
@@ -46,8 +46,16 @@ function MaintenancePage() {
                 alt="Under Maintenance"
                 width={300}
                 height={200}
-                className="mt-8"
+                className="mt-8 rounded-lg"
             />
+            {apkLink && (
+                <a href={apkLink} target="_blank" rel="noopener noreferrer">
+                    <Button size="lg" className="mt-8">
+                        <Download className="mr-2"/>
+                        Download Update
+                    </Button>
+                </a>
+            )}
         </div>
     )
 }
@@ -55,13 +63,13 @@ function MaintenancePage() {
 function AppLayoutContent({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const pathname = usePathname();
-  const [isMaintenance, setIsMaintenance] = useState(true);
+  const [appSettings, setAppSettings] = useState({ maintenanceMode: true, maintenanceMessage: '', apkLink: ''});
   const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
     async function checkStatus() {
-        const status = await getMaintenanceStatus();
-        setIsMaintenance(status);
+        const settings = await getAppSettings();
+        setAppSettings(settings);
         setIsChecking(false);
     }
     checkStatus();
@@ -85,8 +93,8 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
     return null; // Or a redirect component
   }
 
-  if (isMaintenance && user.id !== 'admin') {
-    return <MaintenancePage />;
+  if (appSettings.maintenanceMode && user.id !== 'admin') {
+    return <MaintenancePage message={appSettings.maintenanceMessage} apkLink={appSettings.apkLink} />;
   }
   
   // Don't render app layout for admin pages, but allow access during maintenance
@@ -146,3 +154,5 @@ export default function AppLayout({
     <AppLayoutContent>{children}</AppLayoutContent>
   );
 }
+
+    

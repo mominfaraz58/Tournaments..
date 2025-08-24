@@ -19,7 +19,7 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import type { User, Tournament, Referral, Participant } from '@/lib/types';
+import type { User, Tournament, Referral, Participant, AppSettings } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 const searchFormSchema = z.object({
@@ -589,24 +589,48 @@ export async function getTournamentParticipants(tournamentId: string): Promise<(
 // Maintenance Mode Actions
 const appConfigRef = doc(db, 'app_config', 'settings');
 
-export async function toggleMaintenanceMode(isActive: boolean) {
+const appSettingsSchema = z.object({
+  maintenanceMode: z.preprocess((val) => val === 'true', z.boolean()),
+  maintenanceMessage: z.string().optional(),
+  apkLink: z.string().url().or(z.literal('')).optional(),
+});
+
+
+export async function updateAppSettings(prevState: UpdateState, formData: FormData): Promise<UpdateState> {
+    const validatedFields = appSettingsSchema.safeParse({
+        maintenanceMode: formData.get('maintenanceMode'),
+        maintenanceMessage: formData.get('maintenanceMessage'),
+        apkLink: formData.get('apkLink'),
+    });
+
+    if (!validatedFields.success) {
+        console.error("Validation errors:", validatedFields.error.flatten().fieldErrors);
+        return { error: 'Invalid data provided. Please ensure the APK link is a valid URL.' };
+    }
+
     try {
-        await setDoc(appConfigRef, { maintenanceMode: isActive }, { merge: true });
+        await setDoc(appConfigRef, validatedFields.data, { merge: true });
         revalidatePath('/', 'layout'); // Revalidate all pages
+        return { message: 'App settings updated successfully.' };
     } catch (error) {
-        console.error("Error toggling maintenance mode:", error);
+        console.error("Error updating app settings:", error);
+        return { error: 'Failed to update app settings.' };
     }
 }
 
-export async function getMaintenanceStatus(): Promise<boolean> {
+export async function getAppSettings(): Promise<AppSettings> {
     try {
         const docSnap = await getDoc(appConfigRef);
         if (docSnap.exists()) {
-            return docSnap.data().maintenanceMode || false;
+            return docSnap.data() as AppSettings;
         }
-        return false;
+        // Return default values if no settings are found
+        return { maintenanceMode: false, maintenanceMessage: '', apkLink: '' };
     } catch (error) {
-        console.error("Error getting maintenance status:", error);
-        return false; // Assume not in maintenance if there's an error
+        console.error("Error getting app settings:", error);
+        // Return default values in case of an error
+        return { maintenanceMode: false, maintenanceMessage: '', apkLink: '' };
     }
 }
+
+    

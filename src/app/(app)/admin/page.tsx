@@ -1,18 +1,19 @@
 
 "use client";
 
-import { useActionState, useState, useOptimistic, startTransition } from "react";
-import { useFormStatus } from "react-dom";
+import { useActionState, useState, useOptimistic, startTransition, useEffect } from "react";
+import { useFormStatus }from "react-dom";
 import Link from "next/link";
-import { searchUser, updateUserBalances, toggleMaintenanceMode } from "@/app/actions/admin";
+import { searchUser, updateUserBalances, updateAppSettings, getAppSettings } from "@/app/actions/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Switch } from "@/components/ui/switch";
-import { Gem, CircleDollarSign, Search, User, List, Trophy, Save, Users, UserPlus, Bell, MessageSquare, Award, ClipboardList, Settings, Wrench } from "lucide-react";
+import { Gem, CircleDollarSign, Search, User, List, Trophy, Save, Users, UserPlus, Bell, MessageSquare, Award, ClipboardList, Settings, Wrench, Link as LinkIcon, Edit } from "lucide-react";
 import type { User as UserType } from "@/lib/types";
+import { Textarea } from "@/components/ui/textarea";
 
 function SearchSubmitButton() {
   const { pending } = useFormStatus();
@@ -29,6 +30,15 @@ function UpdateSubmitButton() {
       {pending ? "Saving..." : <><Save className="mr-2 size-4" /> Save Balances</>}
     </Button>
   );
+}
+
+function SettingsSubmitButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" disabled={pending} className="w-full mt-4">
+            {pending ? "Saving Settings..." : <><Save className="mr-2 size-4" /> Save Settings</>}
+        </Button>
+    )
 }
 
 function UserDetails({ user }: { user: UserType }) {
@@ -73,28 +83,63 @@ function UserDetails({ user }: { user: UserType }) {
     )
 }
 
-function MaintenanceToggle({ initialStatus }: { initialStatus: boolean }) {
-    const [optimisticStatus, setOptimisticStatus] = useOptimistic(
-        initialStatus,
-        (state) => !state
-    );
-    
-    const action = async () => {
-        setOptimisticStatus(!optimisticStatus);
-        await toggleMaintenanceMode(!optimisticStatus);
+function AppSettingsForm() {
+    const [settings, setSettings] = useState({ maintenanceMode: false, maintenanceMessage: '', apkLink: '' });
+    const [state, formAction] = useActionState(updateAppSettings, { message: null, error: null });
+
+    useEffect(() => {
+        async function fetchSettings() {
+            const currentSettings = await getAppSettings();
+            setSettings(currentSettings);
+        }
+        fetchSettings();
+    }, []);
+
+    const handleMaintenanceToggle = () => {
+        setSettings(prev => ({ ...prev, maintenanceMode: !prev.maintenanceMode }));
     }
 
     return (
-        <form action={action} className="flex items-center justify-between p-4 bg-muted rounded-lg">
-             <div className="flex items-center gap-2">
-                <Wrench className="size-5 text-primary"/>
-                <Label htmlFor="maintenance-mode" className="font-bold text-lg">Maintenance Mode</Label>
+        <form action={formAction} className="space-y-4">
+             <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                 <div className="flex items-center gap-2">
+                    <Wrench className="size-5 text-primary"/>
+                    <Label htmlFor="maintenance-mode" className="font-bold text-lg">Maintenance Mode</Label>
+                </div>
+                {/* Hidden input to pass the boolean value */}
+                <input type="hidden" name="maintenanceMode" value={String(settings.maintenanceMode)} />
+                <Switch
+                    id="maintenance-mode"
+                    name="maintenanceModeSwitch" // This is just for the visual switch, not for form data
+                    checked={settings.maintenanceMode}
+                    onCheckedChange={handleMaintenanceToggle}
+                />
             </div>
-            <Switch
-                id="maintenance-mode"
-                checked={optimisticStatus}
-                onCheckedChange={() => startTransition(() => action())}
-            />
+            
+            <div>
+              <Label htmlFor="maintenanceMessage" className="flex items-center gap-2 mb-1"><Edit className="size-4"/> Maintenance Message</Label>
+              <Textarea id="maintenanceMessage" name="maintenanceMessage" defaultValue={settings.maintenanceMessage} placeholder="e.g. We are down for scheduled maintenance." />
+            </div>
+
+            <div>
+              <Label htmlFor="apkLink" className="flex items-center gap-2 mb-1"><LinkIcon className="size-4"/> APK Download Link</Label>
+              <Input id="apkLink" name="apkLink" defaultValue={settings.apkLink} placeholder="https://example.com/app.apk" />
+            </div>
+            
+            <SettingsSubmitButton />
+
+             {state?.error && (
+                <Alert variant="destructive" className="mt-4">
+                  <AlertTitle>Update Failed</AlertTitle>
+                  <AlertDescription>{state.error}</AlertDescription>
+                </Alert>
+              )}
+              {state?.message && (
+                <Alert variant="default" className="mt-4 bg-green-800">
+                  <AlertTitle>Success</AlertTitle>
+                  <AlertDescription>{state.message}</AlertDescription>
+                </Alert>
+              )}
         </form>
     );
 }
@@ -168,7 +213,7 @@ export default function AdminDashboardPage() {
             <CardTitle className="flex items-center gap-2"><Settings className="text-primary"/> App Settings</CardTitle>
         </CardHeader>
         <CardContent>
-            <MaintenanceToggle initialStatus={false} />
+            <AppSettingsForm />
         </CardContent>
       </Card>
 
@@ -209,3 +254,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    

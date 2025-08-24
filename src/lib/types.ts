@@ -1,5 +1,4 @@
 
-
 export type Tournament = {
   id: string;
   name: string;
@@ -125,3 +124,11 @@ export type SupportTicket = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type AppSettings = {
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
+  apkLink: string;
+};
+
+    
