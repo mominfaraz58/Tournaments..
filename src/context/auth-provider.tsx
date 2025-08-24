@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { collection, query, where, getDocs, addDoc, or } from "firebase/firestore";
+import { collection, query, where, getDocs, addDoc, or, updateDoc, doc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { User, Referral } from "@/lib/types";
 
@@ -90,7 +90,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         router.push("/tournaments");
         return { success: true, message: "Login Successful" };
       }
-      return { success: false, message: "Invalid mobile number or password/code." };
+      return { success: false, message: "Invalid mobile number or password." };
     } catch (e) {
       console.error("Login failed: ", e);
       return { success: false, message: "An error occurred during login." };
@@ -116,11 +116,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
       
       let referrer: User | null = null;
+      let referredByString: string | undefined = undefined;
       if (userData.referralCode) {
         const referrerQuery = query(usersRef, where("referralCode", "==", userData.referralCode));
         const referrerSnapshot = await getDocs(referrerQuery);
         if (!referrerSnapshot.empty) {
             referrer = { id: referrerSnapshot.docs[0].id, ...referrerSnapshot.docs[0].data() } as User;
+            referredByString = referrer.fullName;
         }
       }
 
@@ -137,6 +139,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             status: 'active',
             createdAt: new Date().toISOString(),
             profilePicture: '',
+            referredBy: referredByString,
         };
 
         const docRef = await addDoc(collection(db, "users"), newUser);
@@ -144,17 +147,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const userWithId = { ...newUser, id: docRef.id };
 
         if (referrer) {
-            const referralData: Omit<Referral, 'id'> = {
+             const referralData: Omit<Referral, 'id'> = {
                 referrerId: referrer.id,
                 referrerInfo: {
                     fullName: referrer.fullName,
                     mobileNo: referrer.mobileNo,
+                    inGameName: referrer.inGameName,
+                    uid: referrer.uid
                 },
                 newUserId: userWithId.id,
                 newUserInfo: {
                     fullName: userWithId.fullName,
                     inGameName: userWithId.inGameName,
                     mobileNo: userWithId.mobileNo,
+                    uid: userWithId.uid,
                 },
                 status: 'pending',
                 createdAt: new Date().toISOString(),

@@ -1,11 +1,12 @@
 
+
 import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Referral } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { approveReferral, rejectReferral } from '@/app/actions/admin';
-import { Users, User, ArrowRight, Calendar, Check, X } from 'lucide-react';
+import { Users, User, ArrowRight, Calendar, Check, X, AtSign, Gamepad2 } from 'lucide-react';
 import Link from 'next/link';
 
 async function getPendingReferrals() {
@@ -79,19 +80,23 @@ export default async function AdminReferralsPage() {
                 <CardContent>
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                         {/* Referrer */}
-                        <div className="text-center md:text-left">
-                            <p className="text-sm text-muted-foreground">Referrer</p>
-                            <p className="font-bold flex items-center gap-2"><User className="size-4 text-primary"/> {referral.referrerInfo.fullName}</p>
+                        <div className="text-center md:text-left p-4 bg-muted/50 rounded-lg w-full">
+                            <p className="text-sm font-bold text-primary">Referrer</p>
+                            <p className="font-semibold flex items-center gap-2 mt-2"><User className="size-4"/> {referral.referrerInfo.fullName}</p>
                             <p className="text-xs text-muted-foreground">{referral.referrerInfo.mobileNo}</p>
+                            <p className="text-xs text-muted-foreground flex items-center gap-1"><Gamepad2 className="size-3"/> {referral.referrerInfo.inGameName}</p>
+                            <p className="text-xs text-muted-foreground flex items-center gap-1"><AtSign className="size-3"/> {referral.referrerInfo.uid}</p>
                         </div>
                         
                         <ArrowRight className="size-8 text-primary hidden md:block" />
 
                         {/* New User */}
-                        <div className="text-center md:text-right">
-                             <p className="text-sm text-muted-foreground">New User</p>
-                             <p className="font-bold flex items-center gap-2 justify-end">{referral.newUserInfo.inGameName} <User className="size-4 text-primary"/></p>
+                         <div className="text-center md:text-right p-4 bg-muted/50 rounded-lg w-full">
+                             <p className="text-sm font-bold text-primary">New User</p>
+                             <p className="font-semibold flex items-center gap-2 justify-end mt-2">{referral.newUserInfo.fullName} <User className="size-4"/></p>
                              <p className="text-xs text-muted-foreground">{referral.newUserInfo.mobileNo}</p>
+                             <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end"><Gamepad2 className="size-3"/> {referral.newUserInfo.inGameName}</p>
+                            <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end"><AtSign className="size-3"/> {referral.newUserInfo.uid}</p>
                         </div>
                     </div>
 

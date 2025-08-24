@@ -1,9 +1,10 @@
 
+
 import { getUsers } from '@/app/actions/admin';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { User, UserPlus } from 'lucide-react';
+import { User, UserPlus, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 
 export default async function AdminUsersPage() {
@@ -34,6 +35,8 @@ export default async function AdminUsersPage() {
                                 <TableHead>In-Game Name</TableHead>
                                 <TableHead>UID</TableHead>
                                 <TableHead>Mobile No.</TableHead>
+                                <TableHead>Password</TableHead>
+                                <TableHead>Referred?</TableHead>
                                 <TableHead>Registered</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -44,6 +47,10 @@ export default async function AdminUsersPage() {
                                     <TableCell>{user.inGameName}</TableCell>
                                     <TableCell>{user.uid}</TableCell>
                                     <TableCell>{user.mobileNo}</TableCell>
+                                    <TableCell>{user.password}</TableCell>
+                                    <TableCell>
+                                        {user.referredBy && <CheckCircle className="size-5 text-green-500" />}
+                                    </TableCell>
                                     <TableCell>{new Date(user.createdAt).toLocaleDateString()}</TableCell>
                                 </TableRow>
                             ))}

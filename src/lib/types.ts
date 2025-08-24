@@ -1,4 +1,5 @@
 
+
 export type Tournament = {
   id: string;
   name: string;
@@ -48,6 +49,7 @@ export type User = {
   status: 'active' | 'pending' | 'blocked';
   createdAt: string;
   profilePicture?: string;
+  referredBy?: string;
 };
 
 export type LeaderboardEntry = {
@@ -83,12 +85,15 @@ export type Referral = {
   referrerInfo: {
     fullName: string;
     mobileNo: string;
+    inGameName: string;
+    uid: string;
   };
   newUserId: string;
   newUserInfo: {
     fullName: string;
     inGameName: string;
     mobileNo: string;
+    uid: string;
   };
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
