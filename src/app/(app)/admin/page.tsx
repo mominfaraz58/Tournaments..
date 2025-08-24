@@ -1,7 +1,8 @@
 
+
 "use client";
 
-import { useActionState, useState, useOptimistic, startTransition, useEffect } from "react";
+import { useActionState, useState, useOptimistic, startTransition, useEffect, useTransition } from "react";
 import { useFormStatus }from "react-dom";
 import Link from "next/link";
 import { searchUser, updateUserBalances, updateAppSettings, getAppSettings } from "@/app/actions/admin";
@@ -86,6 +87,7 @@ function UserDetails({ user }: { user: UserType }) {
 function AppSettingsForm() {
     const [settings, setSettings] = useState({ maintenanceMode: false, maintenanceMessage: '', apkLink: '' });
     const [state, formAction] = useActionState(updateAppSettings, { message: null, error: null });
+    const [isPending, startTransition] = useTransition();
 
     useEffect(() => {
         async function fetchSettings() {
@@ -95,8 +97,10 @@ function AppSettingsForm() {
         fetchSettings();
     }, []);
 
-    const handleMaintenanceToggle = () => {
-        setSettings(prev => ({ ...prev, maintenanceMode: !prev.maintenanceMode }));
+    const handleMaintenanceToggle = (checked: boolean) => {
+        startTransition(() => {
+            setSettings(prev => ({ ...prev, maintenanceMode: checked }));
+        });
     }
 
     return (
@@ -254,5 +258,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    
