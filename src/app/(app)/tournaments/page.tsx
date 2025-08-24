@@ -9,7 +9,7 @@ import type { Tournament } from "@/lib/types";
 
 const tournamentCategories = [
     { id: 'br-solo', name: 'Battle Royale (Solo)', imageUrl: 'https://placehold.co/200x200.png', imageHint: 'solo battle royale' },
-    { id: 'br-duo', name: 'Battle Royale (Duo/Team)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1721584742/file_00000000fd3c622fbb39320cfc6aaccf_ot53bh.png', imageHint: 'duo battle royale' },
+    { id: 'br-duo', name: 'Battle Royale (Duo/Team)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/file_00000000bfc4622fbb39320cfc6aaccd_imresizer_ysz8hk.jpg', imageHint: 'duo battle royale' },
     { id: 'br-squad', name: 'Battle Royale (Squad/Team)', imageUrl: 'https://placehold.co/200x200.png', imageHint: 'squad battle royale' },
     { id: 'lw-1v1', name: 'Lone Wolf (1v1)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/download_3__imresizer_lm9leo.jpg', imageHint: 'lone wolf 1v1' },
     { id: 'lw-2v2', name: 'Lone Wolf (2v2)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/sddefault_imresizer_yuemhf.jpg', imageHint: 'lone wolf 2v2' },
