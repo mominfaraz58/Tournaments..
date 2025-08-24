@@ -227,7 +227,7 @@ export async function createTournament(formData: FormData) {
   }
 
   try {
-    const fullDate = `${validatedFields.data.date} ${validatedFields.data.time}`;
+    const fullDate = `${validatedFields.data.date}T${validatedFields.data.time}`;
 
     const dataToSave = {
       ...validatedFields.data,
@@ -239,7 +239,7 @@ export async function createTournament(formData: FormData) {
 
     await addDoc(collection(db, 'tournaments'), dataToSave);
     revalidatePath('/admin/tournaments');
-    revalidatePath('/tournaments');
+    revalidatePath('/tournaments', 'layout');
   } catch (error) {
     console.error('Error creating tournament:', error);
   }
@@ -268,6 +268,19 @@ export async function getTournaments(
     console.error('Error fetching tournaments:', error);
     return [];
   }
+}
+
+export async function updateTournamentStatus(tournamentId: string, isLive: boolean): Promise<{ success: boolean; error?: string }> {
+    try {
+        const tournamentRef = doc(db, 'tournaments', tournamentId);
+        await updateDoc(tournamentRef, { isLive });
+        revalidatePath('/admin/tournaments');
+        revalidatePath('/tournaments', 'layout');
+        return { success: true };
+    } catch (error) {
+        console.error('Error updating tournament status:', error);
+        return { success: false, error: 'Failed to update status.' };
+    }
 }
 
 const referralActionSchema = z.object({
@@ -632,5 +645,3 @@ export async function getAppSettings(): Promise<AppSettings> {
         return { maintenanceMode: false, maintenanceMessage: '', apkLink: '' };
     }
 }
-
-    
