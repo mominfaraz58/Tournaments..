@@ -1,20 +1,22 @@
 
 'use client';
 
-import { createTournament, getTournaments, updateTournamentStatus } from '@/app/actions/admin';
+import { createTournament, getTournaments, updateTournamentStatus, updateTournament } from '@/app/actions/admin';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Tournament } from '@/lib/types';
-import { Trophy, Save } from 'lucide-react';
+import { Trophy, Save, Edit } from 'lucide-react';
 import Link from 'next/link';
-import { useFormStatus } from 'react-dom';
-import { useEffect, useState, useTransition } from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
+import { useEffect, useState, useTransition, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const tournamentCategories = [
     { id: 'br-solo', name: 'Battle Royale (Solo)' },
@@ -30,14 +32,15 @@ const tournamentCategories = [
 
 function CreateTournamentForm() {
     const { pending } = useFormStatus();
+    const formRef = useRef<HTMLFormElement>(null);
 
     async function handleCreate(formData: FormData) {
         await createTournament(formData);
-        // This would be a good place to reset the form if we were using a library like react-hook-form
+        formRef.current?.reset();
     }
 
     return (
-        <form action={handleCreate} className="space-y-4">
+        <form ref={formRef} action={handleCreate} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div>
                     <Label htmlFor="name">Tournament Name</Label>
@@ -125,11 +128,10 @@ function CreateTournamentForm() {
 function LiveStatusToggle({ tournament }: { tournament: Tournament }) {
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
-    // Optimistic UI state
     const [isLive, setIsLive] = useState(tournament.isLive);
 
     const handleToggle = (checked: boolean) => {
-        setIsLive(checked); // Optimistically update the UI
+        setIsLive(checked); 
         startTransition(async () => {
             const result = await updateTournamentStatus(tournament.id, checked);
             if (result.error) {
@@ -138,7 +140,7 @@ function LiveStatusToggle({ tournament }: { tournament: Tournament }) {
                     title: 'Update Failed',
                     description: result.error,
                 });
-                setIsLive(!checked); // Revert on error
+                setIsLive(!checked); 
             }
         });
     };
@@ -146,18 +148,72 @@ function LiveStatusToggle({ tournament }: { tournament: Tournament }) {
     return <Switch checked={isLive} onCheckedChange={handleToggle} disabled={isPending} />;
 }
 
+function EditTournamentForm({ tournament, onFormAction, onOpenChange }: { tournament: Tournament, onFormAction: (state: any) => void, onOpenChange: (open: boolean) => void }) {
+    const [state, formAction] = useFormState(updateTournament, { message: null, error: null });
+    const { pending } = useFormStatus();
+
+    useEffect(() => {
+        if (state?.message) {
+            onOpenChange(false);
+            onFormAction(state); // Pass state up to parent
+        }
+         if (state?.error) {
+            onFormAction(state); // Pass state up to parent
+        }
+    }, [state, onOpenChange, onFormAction]);
+    
+    return (
+         <form action={formAction} className="space-y-4">
+            <input type="hidden" name="tournamentId" value={tournament.id} />
+            <div>
+                <Label htmlFor="editRoomId">Room ID</Label>
+                <Input id="editRoomId" name="roomId" defaultValue={tournament.roomId} />
+            </div>
+            <div>
+                <Label htmlFor="editPassword">Password</Label>
+                <Input id="editPassword" name="password" defaultValue={tournament.password} />
+            </div>
+             {state?.error && (
+                <Alert variant="destructive" className="mt-4">
+                    <AlertTitle>Update Failed</AlertTitle>
+                    <AlertDescription>{state.error}</AlertDescription>
+                </Alert>
+            )}
+            <DialogFooter>
+                 <DialogClose asChild>
+                    <Button type="button" variant="secondary">Cancel</Button>
+                </DialogClose>
+                <Button type="submit" disabled={pending}>
+                    {pending ? 'Saving...' : 'Save Changes'}
+                </Button>
+            </DialogFooter>
+        </form>
+    )
+}
+
 export default function AdminTournamentsPage() {
     const [tournaments, setTournaments] = useState<Tournament[]>([]);
     const [loading, setLoading] = useState(true);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const { toast } = useToast();
 
+    const fetchTournaments = async () => {
+        const data = await getTournaments();
+        setTournaments(data);
+        setLoading(false);
+    }
+    
     useEffect(() => {
-        const fetchTournaments = async () => {
-            const data = await getTournaments();
-            setTournaments(data);
-            setLoading(false);
-        }
         fetchTournaments();
     }, []);
+
+    const handleFormAction = (state: { message?: string | null, error?: string | null }) => {
+        if (state.message) {
+            toast({ title: 'Success', description: state.message });
+            fetchTournaments(); // Re-fetch tournaments to show updated data
+        }
+    };
+
 
     return (
         <div className="space-y-6">
@@ -197,6 +253,7 @@ export default function AdminTournamentsPage() {
                                     <TableHead>Entry Fee</TableHead>
                                     <TableHead>Prize Pool</TableHead>
                                     <TableHead>Live</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -208,6 +265,24 @@ export default function AdminTournamentsPage() {
                                         <TableCell>{t.prizePool} Diamonds</TableCell>
                                         <TableCell>
                                             <LiveStatusToggle tournament={t} />
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                             <Dialog onOpenChange={setIsDialogOpen}>
+                                                <DialogTrigger asChild>
+                                                    <Button variant="ghost" size="icon">
+                                                        <Edit className="size-4" />
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Edit Tournament: {t.name}</DialogTitle>
+                                                        <DialogDescription>
+                                                            Update the Room ID and Password for this tournament.
+                                                        </DialogDescription>
+                                                    </DialogHeader>
+                                                    <EditTournamentForm tournament={t} onFormAction={handleFormAction} onOpenChange={setIsDialogOpen} />
+                                                </DialogContent>
+                                            </Dialog>
                                         </TableCell>
                                     </TableRow>
                                 ))}

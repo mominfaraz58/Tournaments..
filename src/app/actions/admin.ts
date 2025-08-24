@@ -245,6 +245,39 @@ export async function createTournament(formData: FormData) {
   }
 }
 
+const updateTournamentSchema = z.object({
+    tournamentId: z.string().min(1),
+    roomId: z.string().optional(),
+    password: z.string().optional(),
+});
+
+export async function updateTournament(prevState: UpdateState, formData: FormData): Promise<UpdateState> {
+    const validatedFields = updateTournamentSchema.safeParse(Object.fromEntries(formData.entries()));
+
+    if (!validatedFields.success) {
+        return { error: 'Invalid data submitted.' };
+    }
+
+    const { tournamentId, roomId, password } = validatedFields.data;
+
+    try {
+        const tournamentRef = doc(db, 'tournaments', tournamentId);
+        await updateDoc(tournamentRef, {
+            roomId: roomId || '',
+            password: password || '',
+        });
+
+        revalidatePath('/admin/tournaments');
+        revalidatePath('/tournaments', 'layout');
+        return { message: 'Tournament updated successfully.' };
+
+    } catch (error) {
+        console.error("Error updating tournament:", error);
+        return { error: 'Failed to update tournament.' };
+    }
+}
+
+
 export async function getTournaments(
   filter: 'all' | 'completed' = 'all'
 ): Promise<Tournament[]> {
