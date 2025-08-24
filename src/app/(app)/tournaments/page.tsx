@@ -10,7 +10,7 @@ import type { Tournament } from "@/lib/types";
 const tournamentCategories = [
     { id: 'br-solo', name: 'Battle Royale (Solo)', imageUrl: 'https://placehold.co/200x200.png', imageHint: 'solo battle royale' },
     { id: 'br-duo', name: 'Battle Royale (Duo/Team)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/E8j8043VkAkg1wh_imresizer_nj1yap.jpg', imageHint: 'duo battle royale' },
-    { id: 'br-squad', name: 'Battle Royale (Squad/Team)', imageUrl: 'https://placehold.co/200x200.png', imageHint: 'squad battle royale' },
+    { id: 'br-squad', name: 'Battle Royale (Squad/Team)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/file_00000000f4d461f899e19d20fc6aaccf_imresizer_xltacd.jpg', imageHint: 'squad battle royale' },
     { id: 'lw-1v1', name: 'Lone Wolf (1v1)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/download_3__imresizer_lm9leo.jpg', imageHint: 'lone wolf 1v1' },
     { id: 'lw-2v2', name: 'Lone Wolf (2v2)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/sddefault_imresizer_yuemhf.jpg', imageHint: 'lone wolf 2v2' },
     { id: 'lw-low-entry', name: 'LW Low Entry', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1721584852/0097a35575f6b8c41da5ab373e543995_1_imresizer_lqntfh.jpg', imageHint: 'low entry fee' },
