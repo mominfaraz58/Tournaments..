@@ -16,7 +16,7 @@ const tournamentCategories = [
     { id: 'lw-low-entry', name: 'LW Low Entry', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/0097a35575f6b8c41da5ab373e543995_1_imresizer_lqntfh', imageHint: 'low entry fee' },
     { id: 'cs-1v1', name: 'CS 1 Vs 1', imageUrl: 'https://placehold.co/200x200.png', imageHint: '1v1 clash squad' },
     { id: 'cs-2v2', name: 'CS 2 Vs 2', imageUrl: 'https://placehold.co/200x200.png', imageHint: '2v2 clash squad' },
-    { id: 'cs-4v4', name: 'CS 4 Vs 4', imageUrl: 'https://placehold.co/200x200.png', imageHint: '4v4 clash squad' },
+    { id: 'cs-4v4', name: 'CS 4 Vs 4', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1721582298/0097a35575f6b8c41da5ab373e543995_1_yf5f3d.jpg', imageHint: '4v4 clash squad' },
 ];
 
 const InfoItem = ({ icon, text }: { icon: string, text: string }) => (
@@ -49,13 +49,14 @@ export default function TournamentsPage() {
         </a>
       </div>
 
-       <div className="relative w-full h-48 rounded-lg overflow-hidden">
+       <div className="relative w-full h-auto rounded-lg overflow-hidden">
          <Image 
-          src="https://placehold.co/600x300.png"
+          src="https://res.cloudinary.com/dsodp3ild/image/upload/v1721580979/file_00000000fd3c622fbb39320cfc6aaccf_ot53bh.jpg"
           alt="Main banner"
           data-ai-hint="esports character warrior"
-          fill
-          className="object-cover"
+          width={600}
+          height={300}
+          className="w-full h-auto object-cover"
         />
        </div>
 
