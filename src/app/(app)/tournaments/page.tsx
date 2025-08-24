@@ -4,7 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SimpleTournamentCard } from "@/components/simple-tournament-card";
-import { Crown, Gem, Target, Trophy } from "lucide-react";
+import { Crown, Gem, Target, Trophy, Sparkles } from "lucide-react";
 import type { Tournament } from "@/lib/types";
 
 const tournamentCategories = [
@@ -19,9 +19,9 @@ const tournamentCategories = [
     { id: 'cs-4v4', name: 'CS 4 Vs 4', imageUrl: 'https://placehold.co/200x200.png', imageHint: '4v4 clash squad' },
 ];
 
-const InfoItem = ({ icon: Icon, text }: { icon: React.ElementType, text: string }) => (
+const InfoItem = ({ icon, text }: { icon: string, text: string }) => (
   <div className="flex items-center gap-2">
-    <Icon className="size-5 text-primary" />
+    <span className="text-xl">{icon}</span>
     <span className="font-semibold text-sm">{text}</span>
   </div>
 );
@@ -29,13 +29,22 @@ const InfoItem = ({ icon: Icon, text }: { icon: React.ElementType, text: string 
 export default function TournamentsPage() {
   return (
     <div className="space-y-6">
+       <div className="text-center space-y-2">
+          <h1 className="text-2xl font-bold flex items-center justify-center gap-2">
+            <Sparkles className="text-primary"/>
+             Welcome to Duel Vault
+            <Sparkles className="text-primary"/>
+          </h1>
+          <p className="text-muted-foreground">Your daily source for competitive matches!</p>
+       </div>
+
       <div className="bg-card p-4 rounded-lg space-y-3">
-        <InfoItem icon={Gem} text="DIAMONDS & CASH PRIZES" />
-        <InfoItem icon={Crown} text="FAIR GAMEPLAY, ZERO HACKS" />
-        <InfoItem icon={Target} text="SOLO / DUO / SQUAD MATCHES" />
+        <InfoItem icon="💎" text="DIAMONDS & CASH PRIZES" />
+        <InfoItem icon="🛡️" text="FAIR GAMEPLAY, ZERO HACKS" />
+        <InfoItem icon="⚔️" text="SOLO / DUO / SQUAD MATCHES" />
         <a href="https://wa.me/923114714991" target="_blank" rel="noopener noreferrer">
             <button className="w-full bg-primary text-primary-foreground font-bold py-2 px-4 rounded-md mt-2">
-                CONTACT ADMINE - 03114714991
+                CONTACT ADMIN - 03114714991
             </button>
         </a>
       </div>
