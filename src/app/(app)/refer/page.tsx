@@ -39,7 +39,7 @@ export default function ReferPage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <Image
-                        src="https://placehold.co/300x150.png"
+                        src="https://res.cloudinary.com/dsodp3ild/image/upload/Screenshot_2025-08-17-04-13-43-19_487fa795940b7fca558af088f3649260_Edit_22082025_0608_Edit_22082025_0609_psuneg"
                         data-ai-hint="friends sharing referral"
                         alt="Refer and Earn"
                         width={300}
