@@ -19,7 +19,7 @@ export function SimpleTournamentCard({ tournament }: SimpleTournamentCardProps) 
             data-ai-hint={tournament.imageHint}
             width={200}
             height={200}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
         />
       </div>
        <div className="bg-card text-center p-2 rounded-b-lg">
