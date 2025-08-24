@@ -15,7 +15,7 @@ const tournamentCategories = [
     { id: 'lw-2v2', name: 'Lone Wolf (2v2)', imageUrl: 'https://placehold.co/200x200.png', imageHint: 'lone wolf 2v2' },
     { id: 'lw-low-entry', name: 'LW Low Entry', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1721584852/0097a35575f6b8c41da5ab373e543995_1_imresizer_lqntfh.jpg', imageHint: 'low entry fee' },
     { id: 'cs-1v1', name: 'CS 1 Vs 1', imageUrl: 'https://placehold.co/200x200.png', imageHint: '1v1 clash squad' },
-    { id: 'cs-2v2', name: 'CS 2 Vs 2', imageUrl: 'https://placehold.co/200x200.png', imageHint: '2v2 clash squad' },
+    { id: 'cs-2v2', name: 'CS 2 Vs 2', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/da00cc50f0d10806c1f23e22dd18471e_bofgso.jpg', imageHint: '2v2 clash squad' },
     { id: 'cs-4v4', name: 'CS 4 Vs 4', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1721584852/0097a35575f6b8c41da5ab373e543995_1_imresizer_lqntfh.jpg', imageHint: '4v4 clash squad' },
 ];
 
