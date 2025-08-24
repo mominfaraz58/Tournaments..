@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { z } from 'zod';
@@ -17,6 +16,7 @@ import {
   writeBatch,
   orderBy,
   getDoc,
+  setDoc,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { User, Tournament, Referral, Participant } from '@/lib/types';
@@ -583,5 +583,30 @@ export async function getTournamentParticipants(tournamentId: string): Promise<(
     } catch (error) {
         console.error("Error fetching participants:", error);
         return [];
+    }
+}
+
+// Maintenance Mode Actions
+const appConfigRef = doc(db, 'app_config', 'settings');
+
+export async function toggleMaintenanceMode(isActive: boolean) {
+    try {
+        await setDoc(appConfigRef, { maintenanceMode: isActive }, { merge: true });
+        revalidatePath('/', 'layout'); // Revalidate all pages
+    } catch (error) {
+        console.error("Error toggling maintenance mode:", error);
+    }
+}
+
+export async function getMaintenanceStatus(): Promise<boolean> {
+    try {
+        const docSnap = await getDoc(appConfigRef);
+        if (docSnap.exists()) {
+            return docSnap.data().maintenanceMode || false;
+        }
+        return false;
+    } catch (error) {
+        console.error("Error getting maintenance status:", error);
+        return false; // Assume not in maintenance if there's an error
     }
 }

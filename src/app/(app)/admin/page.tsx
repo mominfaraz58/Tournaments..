@@ -1,16 +1,16 @@
 
 "use client";
 
-import { useActionState, useStatus } from "react";
-import { useFormStatus } from "react-dom";
+import { useActionState, useStatus, useState, useOptimistic, startTransition } from "react";
 import Link from "next/link";
-import { searchUser, updateUserBalances } from "@/app/actions/admin";
+import { searchUser, updateUserBalances, toggleMaintenanceMode } from "@/app/actions/admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Gem, CircleDollarSign, Search, User, List, Trophy, Save, Users, UserPlus, Bell, MessageSquare, Award, ClipboardList } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Gem, CircleDollarSign, Search, User, List, Trophy, Save, Users, UserPlus, Bell, MessageSquare, Award, ClipboardList, Settings, Wrench } from "lucide-react";
 import type { User as UserType } from "@/lib/types";
 
 function SearchSubmitButton() {
@@ -70,6 +70,32 @@ function UserDetails({ user }: { user: UserType }) {
             </CardContent>
         </Card>
     )
+}
+
+function MaintenanceToggle({ initialStatus }: { initialStatus: boolean }) {
+    const [optimisticStatus, setOptimisticStatus] = useOptimistic(
+        initialStatus,
+        (state) => !state
+    );
+    
+    const action = async () => {
+        setOptimisticStatus(!optimisticStatus);
+        await toggleMaintenanceMode(!optimisticStatus);
+    }
+
+    return (
+        <form action={action} className="flex items-center justify-between p-4 bg-muted rounded-lg">
+             <div className="flex items-center gap-2">
+                <Wrench className="size-5 text-primary"/>
+                <Label htmlFor="maintenance-mode" className="font-bold text-lg">Maintenance Mode</Label>
+            </div>
+            <Switch
+                id="maintenance-mode"
+                checked={optimisticStatus}
+                onCheckedChange={() => startTransition(() => action())}
+            />
+        </form>
+    );
 }
 
 export default function AdminDashboardPage() {
@@ -133,6 +159,15 @@ export default function AdminDashboardPage() {
                 Customer Support Tickets
              </Button>
           </Link>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Settings className="text-primary"/> App Settings</CardTitle>
+        </CardHeader>
+        <CardContent>
+            <MaintenanceToggle initialStatus={false} />
         </CardContent>
       </Card>
 
