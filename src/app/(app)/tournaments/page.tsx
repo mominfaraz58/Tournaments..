@@ -13,7 +13,7 @@ const tournamentCategories = [
     { id: 'br-squad', name: 'Battle Royale (Squad/Team)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1724594297/file_00000000f4d461f585491a199fe77f43_o7e0r8.png', imageHint: 'squad battle royale' },
     { id: 'lw-1v1', name: 'Lone Wolf (1v1)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/download_3__imresizer_lm9leo.jpg', imageHint: 'lone wolf 1v1' },
     { id: 'lw-2v2', name: 'Lone Wolf (2v2)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/sddefault_imresizer_yuemhf.jpg', imageHint: 'lone wolf 2v2' },
-    { id: 'lw-low-entry', name: 'LW Low Entry', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1721584852/0097a35575f6b8c41da5ab373e543995_1_imresizer_lqntfh.jpg', imageHint: 'low entry fee' },
+    { id: 'lw-low-entry', name: 'LW Low Entry', imageUrl: 'https://ik.imagekit.io/tyeffwaul/0097a35575f6b8c41da5ab373e543995_1_imresizer_lqntfh.jpg', imageHint: 'low entry fee' },
     { id: 'cs-1v1', name: 'CS 1 Vs 1', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/download_3__imresizer_lm9leo.jpg', imageHint: '1v1 clash squad' },
     { id: 'cs-2v2', name: 'CS 2 Vs 2', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/da00cc50f0d10806c1f23e22dd18471e_bofgso.jpg', imageHint: '2v2 clash squad' },
     { id: 'cs-4v4', name: 'CS 4 Vs 4', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1724594297/file_00000000f4d461f585491a199fe77f43_o7e0r8.png', imageHint: '4v4 clash squad' },
@@ -51,7 +51,7 @@ export default function TournamentsPage() {
 
        <div className="relative w-full h-auto rounded-lg overflow-hidden">
          <Image 
-          src="https://placehold.co/600x300.png"
+          src="https://res.cloudinary.com/dsodp3ild/image/upload/file_00000000fd3c622fbb39320cfc6aaccf_ot53bh"
           alt="Main banner"
           data-ai-hint="esports character warrior"
           width={600}
