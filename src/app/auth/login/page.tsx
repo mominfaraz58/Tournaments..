@@ -83,7 +83,7 @@ export default function LoginPage() {
                 <FormControl>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-muted-foreground" />
-                    <Input type="password" placeholder="Password / Verification Code" className="pl-10 h-12" {...field} />
+                    <Input type="password" placeholder="Password" className="pl-10 h-12" {...field} />
                   </div>
                 </FormControl>
                 <FormMessage />
