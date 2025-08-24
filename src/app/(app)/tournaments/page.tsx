@@ -51,7 +51,7 @@ export default function TournamentsPage() {
 
        <div className="relative w-full h-auto rounded-lg overflow-hidden">
          <Image 
-          src="https://res.cloudinary.com/dsodp3ild/image/upload/Screenshot_2025-08-17-04-13-43-19_487fa795940b7fca558af088f3649260_Edit_22082025_0608_Edit_22082025_0609_psuneg.png"
+          src="https://placehold.co/600x300.png"
           alt="Main banner"
           data-ai-hint="esports character warrior"
           width={600}
