@@ -15,6 +15,8 @@ export type Tournament = {
   slots: number;
   filledSlots: number;
   participants?: Participant[]; // Add this for client-side use
+  roomId?: string;
+  password?: string;
   winners?: {
     firstPlace?: string;
     firstPlaceUid?: string;
@@ -116,7 +118,7 @@ export type SupportTicket = {
   id: string;
   userId: string;
   userInfo: {
-    fullName: string;
+    fullName:string;
     mobileNo: string;
   };
   messages: ChatMessage[];
@@ -130,5 +132,3 @@ export type AppSettings = {
   maintenanceMessage: string;
   apkLink: string;
 };
-
-    

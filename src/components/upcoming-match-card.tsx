@@ -3,12 +3,21 @@
 "use client";
 
 import Image from "next/image";
-import { Clock, Gem } from "lucide-react";
+import { Clock, Gem, KeyRound, Lock, Unlock } from "lucide-react";
 import type { Tournament } from "@/lib/types";
 import { Button } from "./ui/button";
 import { Progress } from "./ui/progress";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+
 
 interface UpcomingMatchCardProps {
   tournament: Tournament;
@@ -55,6 +64,7 @@ export function UpcomingMatchCard({ tournament }: UpcomingMatchCardProps) {
 
   const slotsLeft = tournament.slots - tournament.filledSlots;
   const progress = (tournament.filledSlots / tournament.slots) * 100;
+  const hasCredentials = tournament.roomId && tournament.password;
 
   return (
     <div className="bg-card rounded-xl overflow-hidden border border-muted/50">
@@ -69,12 +79,39 @@ export function UpcomingMatchCard({ tournament }: UpcomingMatchCardProps) {
         </div>
 
         <div className="p-3">
-            <div className="flex items-center gap-3">
-                <Image src="https://placehold.co/50x50.png" alt="Battle Icon" width={50} height={50} className="rounded-md" data-ai-hint="battle logo"/>
-                <div>
-                    <h3 className="font-bold text-lg text-white">{tournament.name}</h3>
-                    <p className="text-xs text-muted-foreground">{new Date(tournament.date).toLocaleString()}</p>
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <Image src="https://placehold.co/50x50.png" alt="Battle Icon" width={50} height={50} className="rounded-md" data-ai-hint="battle logo"/>
+                    <div>
+                        <h3 className="font-bold text-lg text-white">{tournament.name}</h3>
+                        <p className="text-xs text-muted-foreground">{new Date(tournament.date).toLocaleString()}</p>
+                    </div>
                 </div>
+                 {hasCredentials && (
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <Button variant="secondary" size="icon"><Unlock className="size-5 text-primary"/></Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Room Credentials</DialogTitle>
+                                <DialogDescription>
+                                    Use these details to join the match in-game.
+                                </DialogDescription>
+                            </DialogHeader>
+                             <div className="space-y-4">
+                                <div className="flex items-center gap-2">
+                                    <KeyRound className="text-primary size-5" />
+                                    <p><strong>Room ID:</strong> {tournament.roomId}</p>
+                                </div>
+                                 <div className="flex items-center gap-2">
+                                    <Lock className="text-primary size-5" />
+                                    <p><strong>Password:</strong> {tournament.password}</p>
+                                </div>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
+                )}
             </div>
             <div className="flex items-center gap-2 text-sm text-yellow-400 mt-2">
                  <Clock className="size-4"/>
@@ -101,7 +138,7 @@ export function UpcomingMatchCard({ tournament }: UpcomingMatchCardProps) {
             <div className="flex items-center gap-4">
                 <Progress value={progress} className="h-6 bg-gray-700"/>
                 <Button variant="secondary" className="bg-gray-700 text-white font-bold" disabled>
-                    {tournament.isLive ? 'Live' : 'Time Out'}
+                    {new Date(tournament.date).getTime() < new Date().getTime() ? 'Time Out' : 'Live'}
                 </Button>
             </div>
             <p className="text-sm font-semibold text-white">Only {slotsLeft} slots left</p>
