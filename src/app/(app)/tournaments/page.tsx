@@ -8,7 +8,7 @@ import { Crown, Gem, Target, Trophy, Sparkles } from "lucide-react";
 import type { Tournament } from "@/lib/types";
 
 const tournamentCategories = [
-    { id: 'br-solo', name: 'Battle Royale (Solo)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/file_000000000988624f4e7c7a36f4d45543_imresizer_f1oixw', imageHint: 'solo battle royale' },
+    { id: 'br-solo', name: 'Battle Royale (Solo)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/file_00000000098862439df4a4cbdaebe1e1_qmkrv8', imageHint: 'solo battle royale' },
     { id: 'br-duo', name: 'Battle Royale (Duo/Team)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/E8j8043VkAkg1wh_imresizer_nj1yap.jpg', imageHint: 'duo battle royale' },
     { id: 'br-squad', name: 'Battle Royale (Squad/Team)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1724594297/file_00000000f4d461f585491a199fe77f43_o7e0r8.png', imageHint: 'squad battle royale' },
     { id: 'lw-1v1', name: 'Lone Wolf (1v1)', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/download_3__imresizer_lm9leo.jpg', imageHint: 'lone wolf 1v1' },
