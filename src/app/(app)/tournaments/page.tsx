@@ -16,7 +16,7 @@ const tournamentCategories = [
     { id: 'lw-low-entry', name: 'LW Low Entry', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1721584852/0097a35575f6b8c41da5ab373e543995_1_imresizer_lqntfh.jpg', imageHint: 'low entry fee' },
     { id: 'cs-1v1', name: 'CS 1 Vs 1', imageUrl: 'https://placehold.co/200x200.png', imageHint: '1v1 clash squad' },
     { id: 'cs-2v2', name: 'CS 2 Vs 2', imageUrl: 'https://placehold.co/200x200.png', imageHint: '2v2 clash squad' },
-    { id: 'cs-4v4', name: 'CS 4 Vs 4', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/0097a35575f6b8c41da5ab373e543995_1_yf5f3d.jpg', imageHint: '4v4 clash squad' },
+    { id: 'cs-4v4', name: 'CS 4 Vs 4', imageUrl: 'https://res.cloudinary.com/dsodp3ild/image/upload/v1721584852/0097a35575f6b8c41da5ab373e543995_1_imresizer_lqntfh.jpg', imageHint: '4v4 clash squad' },
 ];
 
 const InfoItem = ({ icon, text }: { icon: string, text: string }) => (
